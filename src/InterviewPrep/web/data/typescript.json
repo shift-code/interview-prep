@@ -1,0 +1,19 @@
+{"id":"typescript","name":"TypeScript","icon":"🔷","color":"#3178C6","questions":[
+{"l":0,"q":"Что такое TypeScript и зачем он нужен?","a":"Надмножество JavaScript со статической типизацией. Ошибки ловятся на этапе компиляции, лучше автодополнение и рефакторинг. Компилируется в обычный JS."},
+{"l":0,"q":"Какие базовые типы есть в TS?","a":"`string`, `number`, `boolean`, `bigint`, `symbol`, `null`, `undefined`, `any`, `unknown`, `never`, `void`, `object`, массивы `T[]`, кортежи `[string, number]`, enum."},
+{"l":1,"q":"Чем `interface` отличается от `type`?","a":"Оба описывают формы объектов. `interface` можно расширять (`extends`) и объединять повторным объявлением (declaration merging). `type` поддерживает union, intersection, mapped и conditional типы."},
+{"l":1,"q":"Разница между `any` и `unknown`?","a":"`any` отключает проверку типов. `unknown` — безопасный аналог: перед использованием значение нужно сузить (typeof, instanceof, type guard)."},
+{"l":1,"q":"Что такое union и intersection типы?","a":"Union `A | B` — значение одного из типов. Intersection `A & B` — значение, обладающее свойствами обоих типов."},
+{"l":1,"q":"Что такое generics?","a":"Параметризованные типы: `function id<T>(x: T): T`. Позволяют писать переиспользуемый типобезопасный код. Ограничения: `<T extends { id: number }>`."},
+{"l":1,"q":"Что такое type narrowing?","a":"Сужение типа внутри блока через `typeof`, `instanceof`, `in`, сравнение с литералом, discriminated unions или пользовательские type guards `x is Foo`."},
+{"l":2,"q":"Назовите полезные utility types.","a":"`Partial<T>`, `Required<T>`, `Readonly<T>`, `Pick<T,K>`, `Omit<T,K>`, `Record<K,V>`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, `Awaited`."},
+{"l":2,"q":"Что такое discriminated union?","a":"Union объектов с общим литеральным полем-дискриминантом:\n```\ntype S = {kind:'circle', r:number} | {kind:'square', a:number}\n```\nПо `switch(s.kind)` TS сужает тип. Для exhaustive check используют `never`."},
+{"l":2,"q":"Что такое `keyof` и `typeof` в типах?","a":"`keyof T` — union ключей типа. `typeof x` в позиции типа — тип переменной. Вместе: `keyof typeof obj`."},
+{"l":2,"q":"Что такое mapped types?","a":"Типы, построенные перебором ключей:\n```\ntype ReadonlyAll<T> = { readonly [K in keyof T]: T[K] }\n```\nМожно использовать модификаторы `-?`, `+readonly` и переименование через `as`."},
+{"l":2,"q":"Что делает `strict` в tsconfig?","a":"Включает набор строгих проверок: `strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `useUnknownInCatchVariables` и др."},
+{"l":3,"q":"Что такое conditional types и `infer`?","a":"`T extends U ? X : Y`. `infer` извлекает тип внутри условия:\n```\ntype Ret<T> = T extends (...a:any[]) => infer R ? R : never\n```\nДля union работает дистрибутивно."},
+{"l":3,"q":"Что такое template literal types?","a":"Строковые типы из шаблонов:\n```\ntype Ev = `on${Capitalize<Name>}`\n```\nПозволяют типизировать имена событий, пути, CSS-свойства."},
+{"l":3,"q":"Ковариантность и контравариантность в TS?","a":"Возвращаемые типы ковариантны, параметры функций с `strictFunctionTypes` — контравариантны (кроме методов — бивариантны). Можно явно указать `in`/`out` для параметров generic-типов."},
+{"l":3,"q":"Как реализовать брендированные (nominal) типы?","a":"TS структурно типизирован, поэтому добавляют бренд:\n```\ntype UserId = string & { readonly __brand: 'UserId' }\n```\nЭто не даёт перепутать UserId и OrderId."},
+{"l":3,"q":"Что такое declaration files (.d.ts) и module augmentation?","a":"`.d.ts` описывают типы JS-кода без реализации. Module augmentation (`declare module 'x' { ... }`) расширяет типы сторонних библиотек, `declare global` — глобальную область."}
+]}

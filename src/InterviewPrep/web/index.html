@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Prep</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">IP</span><div><b>Interview Prep</b><small>подготовка к собеседованиям</small></div></div>
+    <nav class="nav">
+      <button data-view="home" class="active"><span>🏠</span>Главная</button>
+      <button data-view="cards"><span>🃏</span>Карточки</button>
+      <button data-view="quiz"><span>🎯</span>Тест</button>
+      <button data-view="list"><span>📚</span>Все вопросы</button>
+      <button data-view="favorites"><span>⭐</span>Избранное</button>
+      <button data-view="stats"><span>📊</span>Статистика</button>
+    </nav>
+    <div class="side-title">Категории</div>
+    <div class="cats" id="cats"></div>
+    <div class="side-foot">
+      <button id="themeBtn" class="ghost">🌓 Тема</button>
+      <span class="ver">v1.0.0</span>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="toolbar">
+      <div class="crumb" id="crumb">Все категории</div>
+      <div class="levels" id="levels"></div>
+      <div class="search"><input id="search" type="search" placeholder="Поиск по вопросам…  (Ctrl+K)"></div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

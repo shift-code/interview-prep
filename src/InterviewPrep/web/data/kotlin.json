@@ -1,0 +1,16 @@
+{"id":"kotlin","name":"Kotlin","icon":"🟣","color":"#7F52FF","questions":[
+{"l":0,"q":"Разница между `val` и `var`?","a":"`val` — неизменяемая ссылка (только чтение), `var` — изменяемая. Предпочтительно `val`."},
+{"l":0,"q":"Как Kotlin решает проблему null?","a":"Типы по умолчанию non-null. Nullable — `String?`. Операторы: `?.` safe call, `?:` Elvis, `!!` — принудительно (NPE), `let` для блоков."},
+{"l":1,"q":"Что такое data class?","a":"Класс для хранения данных с автогенерацией `equals`, `hashCode`, `toString`, `copy` и `componentN` для деструктуризации."},
+{"l":1,"q":"Что такое extension functions?","a":"Добавление функций к существующим классам без наследования: `fun String.isEmail() = ...`. Разрешаются статически, не имеют доступа к private."},
+{"l":1,"q":"Scope-функции: let, run, with, apply, also?","a":"`let`/`also` — объект как `it`; `run`/`with`/`apply` — как `this`. `apply`/`also` возвращают сам объект, `let`/`run`/`with` — результат лямбды."},
+{"l":1,"q":"Что такое sealed class?","a":"Класс с ограниченной иерархией наследников, известной компилятору. `when` по sealed типу может быть исчерпывающим без `else`. Удобно для состояний UI и результатов."},
+{"l":1,"q":"Что такое `object` и `companion object`?","a":"`object` — синглтон. `companion object` — объект внутри класса, аналог статических членов. Также object expressions — анонимные объекты."},
+{"l":2,"q":"Что такое корутины?","a":"Лёгкие приостанавливаемые вычисления. `suspend` функции, билдеры `launch`, `async`, `runBlocking`, диспетчеры (Main, IO, Default). Structured concurrency через CoroutineScope."},
+{"l":2,"q":"Что такое Flow и чем отличается от StateFlow/SharedFlow?","a":"Flow — холодный асинхронный поток значений. StateFlow — горячий, хранит текущее значение (для состояния UI). SharedFlow — горячий, для событий, настраиваемый replay."},
+{"l":2,"q":"Что такое inline и reified?","a":"`inline` встраивает тело функции и лямбд в место вызова (без аллокации объектов). `reified` в inline-функциях даёт доступ к типу T в рантайме: `inline fun <reified T> f() = T::class`."},
+{"l":2,"q":"Делегирование свойств — `by lazy` и др.?","a":"`val x by lazy { ... }` — ленивая инициализация (потокобезопасно по умолчанию). Также `Delegates.observable`, `by map`, делегирование интерфейса `class A(b: B) : B by b`."},
+{"l":3,"q":"Как работает structured concurrency и отмена?","a":"Корутины живут в scope; отмена родителя отменяет детей, ошибка ребёнка отменяет родителя (кроме SupervisorJob). Отмена кооперативная — проверка в suspend точках или `isActive`/`ensureActive`."},
+{"l":3,"q":"Что такое variance: in/out и star-projection?","a":"`out T` — ковариантность (только возвращает T), `in T` — контравариантность (только принимает). Use-site variance: `Array<out Any>`. `*` — неизвестный тип."},
+{"l":3,"q":"Что такое Kotlin Multiplatform?","a":"Общий код для JVM, Android, iOS, JS, Native, Wasm. `expect/actual` для платформенных реализаций. Compose Multiplatform — общий UI."}
+]}

@@ -1,0 +1,16 @@
+{"id":"swift","name":"Swift / iOS","icon":"🍎","color":"#F05138","questions":[
+{"l":0,"q":"Что такое optionals в Swift?","a":"Тип, который может содержать значение или `nil`: `String?`. Распаковка: `if let`, `guard let`, `??`, optional chaining `?.`, принудительно `!` (крэш при nil)."},
+{"l":0,"q":"`let` vs `var`?","a":"`let` — константа, `var` — переменная. Для struct `let` делает неизменяемым весь экземпляр."},
+{"l":1,"q":"Struct vs class в Swift?","a":"Struct — значимый тип (копирование, copy-on-write для коллекций), без наследования. Class — ссылочный, наследование, деинициализаторы, ARC. Apple рекомендует по умолчанию struct."},
+{"l":1,"q":"Что такое ARC?","a":"Automatic Reference Counting — автоматический подсчёт ссылок на объекты классов. Объект освобождается, когда счётчик сильных ссылок = 0."},
+{"l":1,"q":"Что такое retain cycle и как его избежать?","a":"Два объекта держат сильные ссылки друг на друга и не освобождаются. Решение: `weak` (optional, обнуляется) или `unowned` ссылки, `[weak self]` в замыканиях."},
+{"l":1,"q":"Что такое протоколы и protocol extensions?","a":"Протокол описывает требования к типу. Расширения протоколов дают реализации по умолчанию — основа protocol-oriented programming."},
+{"l":1,"q":"Жизненный цикл UIViewController?","a":"`loadView` → `viewDidLoad` → `viewWillAppear` → `viewIsAppearing` → `viewDidAppear` → `viewWillDisappear` → `viewDidDisappear`. Плюс `viewWillLayoutSubviews`/`viewDidLayoutSubviews`."},
+{"l":2,"q":"Что такое async/await и actors в Swift?","a":"Structured concurrency: `async` функции, `Task`, `TaskGroup`, `async let`. Actor защищает своё состояние от гонок — доступ сериализуется. `@MainActor` для UI-кода."},
+{"l":2,"q":"Что такое escaping closure?","a":"Замыкание, которое может быть вызвано после возврата функции (сохранено или вызвано асинхронно). Помечается `@escaping`, требует явного `self` и внимания к циклам."},
+{"l":2,"q":"Как работает SwiftUI и управление состоянием?","a":"Декларативный UI: View — функция от состояния. `@State`, `@Binding`, `@Observable` (Observation framework), `@Environment`, ранее `@ObservedObject`/`@StateObject`. При изменении состояния тело пересчитывается."},
+{"l":2,"q":"Что такое GCD и OperationQueue?","a":"Grand Central Dispatch — очереди задач (main, global, кастомные serial/concurrent), `DispatchGroup`, `DispatchSemaphore`. OperationQueue — объектная надстройка с зависимостями и отменой."},
+{"l":3,"q":"Что такое opaque и existential types (some vs any)?","a":"`some View` — конкретный тип, скрытый от вызывающего, статическая диспетчеризация. `any Protocol` — экзистенциальный контейнер, динамическая диспетчеризация, накладные расходы."},
+{"l":3,"q":"Что такое Sendable и data race safety в Swift 6?","a":"`Sendable` помечает типы, безопасные для передачи между доменами конкурентности. В Swift 6 строгая проверка гонок на этапе компиляции."},
+{"l":3,"q":"Какие архитектуры iOS вы знаете?","a":"MVC, MVVM, MVP, VIPER, Clean Architecture, TCA (The Composable Architecture). Выбор зависит от размера команды, тестируемости и SwiftUI/UIKit."}
+]}

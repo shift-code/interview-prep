@@ -1,0 +1,18 @@
+{"id":"frontend","name":"Frontend: HTML, CSS, React","icon":"⚛️","color":"#61DAFB","questions":[
+{"l":0,"q":"Что такое семантическая вёрстка?","a":"Использование тегов по смыслу: `header`, `nav`, `main`, `article`, `section`, `footer`, `button`. Улучшает доступность, SEO и читаемость."},
+{"l":0,"q":"Блочная модель CSS (box model)?","a":"content + padding + border + margin. `box-sizing: border-box` включает padding и border в width/height."},
+{"l":0,"q":"Как центрировать элемент?","a":"Flexbox: `display:flex; justify-content:center; align-items:center`. Grid: `display:grid; place-items:center`."},
+{"l":1,"q":"Flexbox vs Grid?","a":"Flexbox — одномерная раскладка (строка или столбец). Grid — двумерная (строки и столбцы одновременно). Часто комбинируют."},
+{"l":1,"q":"Что такое специфичность CSS?","a":"Вес селектора: inline > id > class/атрибут/псевдокласс > тег. При равенстве побеждает последнее правило. `!important` перебивает всё."},
+{"l":1,"q":"Что такое Virtual DOM в React?","a":"Лёгкое представление UI в памяти. При изменении состояния React строит новое дерево, сравнивает (reconciliation) и применяет минимальные изменения к реальному DOM."},
+{"l":1,"q":"Зачем нужен `key` в списках React?","a":"Помогает React идентифицировать элементы между рендерами. Индекс как key ломает состояние при перестановке/удалении элементов — нужен стабильный уникальный id."},
+{"l":1,"q":"Что такое useState и useEffect?","a":"`useState` — локальное состояние компонента. `useEffect` — побочные эффекты после рендера (подписки, запросы) с массивом зависимостей и функцией очистки."},
+{"l":2,"q":"Когда использовать useMemo, useCallback и React.memo?","a":"Для оптимизации: useMemo кэширует вычисления, useCallback — ссылку на функцию, React.memo предотвращает ререндер при тех же props. Применять после профилирования; React Compiler автоматизирует это."},
+{"l":2,"q":"Подходы к управлению состоянием?","a":"Локальный state, Context, Redux Toolkit, Zustand, Jotai, MobX; серверное состояние — TanStack Query, RTK Query, SWR. Разделять клиентское и серверное состояние."},
+{"l":2,"q":"Critical rendering path и оптимизация загрузки?","a":"HTML → DOM, CSS → CSSOM, render tree, layout, paint, composite. Оптимизации: минимизация блокирующих CSS/JS, `defer/async`, preload, code splitting, lazy loading, сжатие, CDN, оптимизация изображений."},
+{"l":2,"q":"Что такое Core Web Vitals?","a":"LCP (скорость загрузки основного контента, < 2.5 с), INP (отзывчивость, < 200 мс), CLS (визуальная стабильность, < 0.1)."},
+{"l":3,"q":"SSR vs SSG vs CSR vs ISR?","a":"CSR — рендер в браузере. SSR — HTML на сервере на каждый запрос. SSG — на этапе сборки. ISR — статика с периодической регенерацией. React Server Components — компоненты, выполняющиеся только на сервере."},
+{"l":3,"q":"Как работает React Fiber и concurrent rendering?","a":"Fiber разбивает рендер на единицы работы, которые можно прерывать и приоритизировать. Concurrent features: `useTransition`, `useDeferredValue`, Suspense, автоматический батчинг."},
+{"l":3,"q":"Как обеспечить доступность (a11y)?","a":"Семантика, ARIA только где нужно, управление фокусом, навигация с клавиатуры, контраст, alt-тексты, подписи полей, `prefers-reduced-motion`, тестирование скринридерами, axe/Lighthouse."},
+{"l":3,"q":"Что такое микрофронтенды?","a":"Разделение фронтенда на независимые приложения разных команд: Module Federation, iframe, Web Components, single-spa. Плюсы — независимый деплой; минусы — размер бандла, согласованность UI."}
+]}

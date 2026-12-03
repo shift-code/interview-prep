@@ -1,0 +1,16 @@
+{"id":"devops","name":"Docker, Linux и DevOps","icon":"🐳","color":"#2496ED","questions":[
+{"l":0,"q":"Что такое Docker и чем контейнер отличается от виртуальной машины?","a":"Docker упаковывает приложение с зависимостями в образ. Контейнер использует ядро хоста (изоляция через namespaces и cgroups) — легче и быстрее ВМ, которая эмулирует целую ОС с гипервизором."},
+{"l":0,"q":"Базовые команды Linux для работы с файлами?","a":"`ls`, `cd`, `pwd`, `cp`, `mv`, `rm`, `mkdir`, `cat`, `less`, `grep`, `find`, `chmod`, `chown`, `tail -f`."},
+{"l":1,"q":"Образ vs контейнер?","a":"Образ — неизменяемый шаблон из слоёв. Контейнер — запущенный экземпляр образа с записываемым слоем поверх."},
+{"l":1,"q":"Что такое Dockerfile? Основные инструкции.","a":"Сценарий сборки образа: `FROM`, `WORKDIR`, `COPY`, `RUN`, `ENV`, `EXPOSE`, `CMD`, `ENTRYPOINT`, `ARG`, `USER`."},
+{"l":1,"q":"Что такое CI/CD?","a":"Continuous Integration — автоматическая сборка и тесты при каждом изменении. Continuous Delivery/Deployment — автоматическая доставка в окружения/продакшн. Инструменты: GitHub Actions, GitLab CI, Jenkins."},
+{"l":1,"q":"Что такое docker-compose?","a":"Инструмент описания многоконтейнерного приложения в YAML (сервисы, сети, тома) и запуска одной командой `docker compose up`."},
+{"l":2,"q":"Как уменьшить размер Docker-образа?","a":"Multi-stage build, минимальные базовые образы (alpine, distroless), объединение RUN, очистка кэшей пакетных менеджеров, `.dockerignore`, правильный порядок слоёв для кэша."},
+{"l":2,"q":"CMD vs ENTRYPOINT?","a":"ENTRYPOINT задаёт исполняемую команду, CMD — аргументы по умолчанию (переопределяются при `docker run`). Exec-форма `[\"app\"]` предпочтительнее shell-формы (сигналы)."},
+{"l":2,"q":"Основные объекты Kubernetes?","a":"Pod, Deployment, ReplicaSet, Service, Ingress, ConfigMap, Secret, StatefulSet, DaemonSet, Job/CronJob, Namespace, PersistentVolume/Claim, HPA."},
+{"l":2,"q":"Стратегии деплоя?","a":"Rolling update, blue-green, canary, recreate, A/B, feature flags. Выбор зависит от требований к простою и риску."},
+{"l":2,"q":"Что такое Infrastructure as Code?","a":"Описание инфраструктуры кодом: Terraform/OpenTofu, Pulumi, CloudFormation, Ansible для конфигурации. Версионирование, ревью, воспроизводимость."},
+{"l":3,"q":"Liveness vs readiness vs startup probes?","a":"Liveness — перезапуск зависшего контейнера. Readiness — убирает под из балансировки, пока не готов. Startup — даёт время на медленный старт, отключая другие пробы."},
+{"l":3,"q":"Как работает сеть в Kubernetes?","a":"Каждый Pod имеет IP, все поды видят друг друга (CNI: Calico, Cilium). Service даёт стабильный виртуальный IP (kube-proxy/iptables/eBPF), DNS через CoreDNS, внешний трафик через Ingress/Gateway API, NetworkPolicy ограничивает доступ."},
+{"l":3,"q":"Как диагностировать высокую нагрузку на Linux-сервере?","a":"`top/htop`, `uptime` (load average), `vmstat`, `iostat`, `free -h`, `df -h`, `ss -tulpn`, `dmesg`, `journalctl`, `strace`, `perf`. Проверить CPU, память/swap, I/O wait, сеть, лимиты."}
+]}
