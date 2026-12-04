@@ -1,8 +1,8 @@
 # Interview Prep
 
-Тренажёр технических собеседований для Windows. Вы отвечаете на вопрос своими словами, а приложение разбирает ответ: что раскрыто, чего не хватает и как это звучит в эталоне.
+Тренажёр технических собеседований для **Windows, Linux и macOS**. Вы отвечаете на вопрос своими словами, а приложение разбирает ответ: что раскрыто, чего не хватает и как это звучит в эталоне.
 
-**902 вопроса** по **24 направлениям** и **4 уровням**: от стажёра до senior.
+**902 вопроса** по **24 направлениям** и **4 уровням**: от стажёра до senior. Интерфейс на **7 языках** (русский, English, українська, Deutsch, español, français, 中文), вопросы — на русском и английском.
 
 ## Как это работает
 
@@ -35,12 +35,32 @@ Docker/Linux/DevOps · Git · Тестирование и QA · Безопасн
 
 ## Установка
 
-1. Скачайте `InterviewPrep.exe` со страницы [Releases](../../releases/latest).
-2. Запустите. Устанавливать ничего не нужно, .NET тоже.
+Скачайте файл для своей системы со страницы [Releases](../../releases/latest):
 
-Для работы нужен Microsoft Edge WebView2 Runtime. В Windows 10 и 11 он обычно уже есть. Если его нет, приложение предложит ссылку на загрузку.
+| Система | Файл | Как запустить |
+|---|---|---|
+| Windows 10/11 (x64) | `InterviewPrep.exe` или `InterviewPrep-win-x64.zip` | Запустите. Установка и .NET не нужны. |
+| macOS 11+ (Apple Silicon) | `InterviewPrep-osx-arm64.zip` | Распакуйте, перенесите `Interview Prep.app` в «Программы». |
+| macOS 11+ (Intel) | `InterviewPrep-osx-x64.zip` | То же. |
+| Linux (x64) | `InterviewPrep-linux-x64.tar.gz` | `tar xzf …`, затем `./app/InterviewPrep` или `./install.sh` (ярлык в меню). |
 
-Прогресс хранится локально в `%LOCALAPPDATA%\InterviewPrep`. В настройках есть экспорт и импорт в JSON.
+**Windows.** Нужен Microsoft Edge WebView2 Runtime (в Windows 10 и 11 обычно уже есть). Файл не подписан, поэтому SmartScreen может предупредить: «Подробнее» → «Выполнить в любом случае».
+
+**macOS.** Приложение не заверено у Apple (нет платного аккаунта разработчика), у него только ad-hoc подпись. При первом запуске macOS скажет, что не может проверить разработчика: откройте его через правый клик → «Открыть» или снимите карантин командой
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Interview Prep.app"
+```
+
+**Linux.** Нужны GTK 3 и WebKitGTK 4.1:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4     # Debian / Ubuntu
+sudo dnf install webkit2gtk4.1 gtk3 libnotify                  # Fedora
+sudo pacman -S webkit2gtk-4.1 gtk3 libnotify                   # Arch
+```
+
+Прогресс хранится локально: Windows — `%LOCALAPPDATA%\InterviewPrep`, macOS — `~/Library/Application Support/InterviewPrep`, Linux — `~/.local/share/InterviewPrep`. В настройках есть экспорт и импорт в JSON. API-ключ Claude на Windows шифруется через DPAPI, на Linux и macOS лежит в файле, доступном только вашему пользователю (без шифрования системным хранилищем ключей).
 
 ## Горячие клавиши
 
@@ -59,10 +79,17 @@ Docker/Linux/DevOps · Git · Тестирование и QA · Безопасн
 Нужен .NET SDK 10.
 
 ```powershell
-./build.ps1
+./build.ps1        # Windows: dist/InterviewPrep.exe и zip
 ```
 
-Готовые `InterviewPrep.exe` и архив появятся в `dist/`.
+Linux и macOS собирает отдельный проект на Photino (тот же интерфейс, окно через WebKitGTK / WKWebView):
+
+```bash
+dotnet publish src/InterviewPrep.Desktop/InterviewPrep.Desktop.csproj -c Release -r linux-x64 --self-contained -o publish/linux-x64
+publish/linux-x64/InterviewPrep --smoke     # быстрая проверка: окно запускается, интерфейс рисуется
+```
+
+Релизные сборки для всех трёх систем делает GitHub Actions (`.github/workflows/build.yml`) при пуше тега `v*`: сначала тесты, затем сборка и smoke-тест на каждой системе, затем публикация релиза.
 
 ## Как добавить вопросы
 
@@ -91,9 +118,13 @@ node tools/test_checker.mjs
 
 Первый скрипт проверяет формат, дубликаты и покрытие уровней. Второй следит за двумя вещами: каждый эталон набирает «сильный» балл по своим ключам, а ответы на чужие вопросы не проходят.
 
+## Переводы
+
+Интерфейс и вопросы переводятся независимо; как добавить язык или перевод вопросов, описано в [docs/I18N.md](docs/I18N.md).
+
 ## Технологии
 
-WPF (.NET 10) и WebView2. Интерфейс написан на HTML/CSS/JS без фреймворков и встроен в exe как ресурс. Проверка через Claude идёт через официальный Anthropic C# SDK.
+WPF (.NET 10) и WebView2 на Windows, Photino на Linux и macOS. Интерфейс написан на HTML/CSS/JS без фреймворков и встроен в exe как ресурс. Проверка через Claude идёт через официальный Anthropic C# SDK.
 
 ## Лицензия
 
