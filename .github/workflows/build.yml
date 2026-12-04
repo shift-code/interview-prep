@@ -53,7 +53,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
       - name: Runtime libraries for the smoke test
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb
       - name: Publish
         run: dotnet publish src/InterviewPrep.Desktop/InterviewPrep.Desktop.csproj -c Release -r linux-x64 --self-contained -o publish/linux-x64
       - name: Smoke test (the UI must start and render)
@@ -65,7 +65,7 @@ jobs:
         run: |
           VER=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' src/InterviewPrep.Desktop/InterviewPrep.Desktop.csproj)
           mkdir -p dist
-          packaging/linux/make-tarball.sh publish/linux-x64 "dist/InterviewPrep-linux-x64.tar.gz" "$VER" linux-x64
+          bash packaging/linux/make-tarball.sh publish/linux-x64 "dist/InterviewPrep-linux-x64.tar.gz" "$VER" linux-x64
       - uses: actions/upload-artifact@v4
         with: { name: linux-x64, path: dist/*, if-no-files-found: error }
 
@@ -86,7 +86,7 @@ jobs:
         run: |
           VER=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' src/InterviewPrep.Desktop/InterviewPrep.Desktop.csproj)
           mkdir -p dist
-          packaging/macos/make-app.sh publish/${{ matrix.rid }} "dist/Interview Prep.app" "$VER"
+          bash packaging/macos/make-app.sh publish/${{ matrix.rid }} "dist/Interview Prep.app" "$VER"
       - name: Smoke test (the UI must start and render)
         if: matrix.rid == 'osx-arm64'
         env:
