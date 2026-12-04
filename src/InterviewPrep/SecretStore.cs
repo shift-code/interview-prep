@@ -8,7 +8,7 @@ namespace InterviewPrep;
 /// Keeps the user's Anthropic API key on disk encrypted with Windows DPAPI (CurrentUser scope),
 /// so only the same Windows account on the same machine can decrypt it.
 /// </summary>
-public sealed class SecretStore(string directory)
+public sealed class SecretStore(string directory) : ISecretStore
 {
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("InterviewPrep.ApiKey.v1");
     private readonly string _path = Path.Combine(directory, "apikey.bin");

@@ -1,3 +1,4 @@
+// i18n-ignore-file (stop words and stem endings are language data, not UI text)
 // Text normalisation shared by the offline grader and search.
 // Light-weight Russian/English stemming: good enough to match word forms
 // («сборщик» / «сборщика» / «сборщиком», «threads» / «thread»), without a dictionary.

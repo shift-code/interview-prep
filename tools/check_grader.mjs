@@ -12,16 +12,22 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'InterviewPrep', 'web');
 const { gradeOffline } = await import(pathToFileURL(path.join(web, 'js', 'grader.js')).href);
-const dataDir = path.join(web, 'data');
-const ids = JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8'));
+const rootDir = path.join(web, 'data');
+const ids = JSON.parse(fs.readFileSync(path.join(rootDir, 'index.json'), 'utf8'));
+// Content languages: the Russian originals in data/, translations in data/<lang>/. `--lang en` checks one.
+const only = process.argv.includes('--lang') ? process.argv[process.argv.indexOf('--lang') + 1] : null;
+const langs = ['ru', ...fs.readdirSync(rootDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)]
+  .filter(l => !only || l === only);
 
 const weakKeys = [];
 let offTopic = 0, offTopicStrong = 0, offTopicSum = 0;
-for (const id of ids) {
-  const qs = JSON.parse(fs.readFileSync(path.join(dataDir, `${id}.json`), 'utf8')).questions;
+for (const lang of langs) for (const id of ids) {
+  const dir = lang === 'ru' ? rootDir : path.join(rootDir, lang);
+  if (!fs.existsSync(path.join(dir, `${id}.json`))) continue; // translation in progress
+  const qs = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), 'utf8')).questions;
   qs.forEach((q, i) => {
     const own = gradeOffline(q, q.a);
-    if (own.score < 75) weakKeys.push(`${id} ${own.score} «${q.q}» — не найдено: ${own.missing.join(', ')}`);
+    if (own.score < 75) weakKeys.push(`${lang}/${id} ${own.score} «${q.q}» — не найдено: ${own.missing.join(', ')}`);
     for (const shift of [1, 7, 13]) {
       const other = qs[(i + shift) % qs.length];
       if (other === q) continue;

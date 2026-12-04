@@ -3,6 +3,8 @@ import { state, save, onChange, isDue, streak, today } from './store.js';
 import { icon, esc, plural } from './ui.js';
 import { notify } from './bridge.js';
 import { refreshAiStatus } from './checker.js';
+import { initI18n, resolveContentLang } from './i18n.js';
+import { VERSION } from './version.js';
 
 import overview from './views/overview.js';
 import practice from './views/practice.js';
@@ -63,7 +65,7 @@ function renderNav(active) {
       <div class="streak">${icon('flame', 14)}${s ? `Серия: ${esc(plural(s, 'день', 'дня', 'дней'))}` : 'Начни серию сегодня'}</div>
       <div class="streak-dots" title="Активность за 7 дней">${lastWeek().map(on => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
     </div>
-    ${navLink('settings', ROUTES.settings, active, '<span class="version">v2.0.0</span>')}
+    ${navLink('settings', ROUTES.settings, active, `<span class="version">v${VERSION}</span>`)}
     <button class="side-btn" data-theme-toggle data-label="${dark ? 'Светлая тема' : 'Тёмная тема'}" aria-label="${dark ? 'Включить светлую тему' : 'Включить тёмную тему'}">
       ${icon(dark ? 'sun' : 'moon')}<span class="label">${dark ? 'Светлая тема' : 'Тёмная тема'}</span></button>`;
 }
@@ -107,9 +109,10 @@ function toggleTheme() {
 
 async function boot() {
   applyTheme();
+  await initI18n(state.settings.lang);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   try {
-    await loadBank();
+    await loadBank(resolveContentLang(state.settings.contentLang));
   } catch (err) {
     main.innerHTML = `<div class="boot">Не удалось загрузить вопросы: ${esc(err.message)}</div>`;
     return;

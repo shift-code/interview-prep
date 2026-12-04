@@ -22,7 +22,14 @@ public sealed record GradeResult(
 public sealed class UserFacingException(string message) : Exception(message);
 
 /// <summary>Grades a written interview answer with Claude, returning structured JSON.</summary>
-public sealed class AiGrader(SecretStore secrets)
+/// <summary>Where the user's API key lives. Windows uses DPAPI, other platforms a private file (see the desktop host).</summary>
+public interface ISecretStore
+{
+    string? Read();
+    void Write(string? key);
+}
+
+public sealed class AiGrader(ISecretStore secrets)
 {
     public const string Model = "claude-opus-5-5";
 

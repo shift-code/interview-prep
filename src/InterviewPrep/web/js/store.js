@@ -19,7 +19,7 @@ const defaults = () => ({
   favorites: {},   // id -> true
   sessions: [],    // { at, size, avg, cats, levels, engine }
   activity: {},    // 'YYYY-MM-DD' (local date) -> answered count
-  settings: { theme: 'system', engine: 'auto', size: 10, levels: [0, 1, 2, 3], cats: [], order: 'weak' },
+  settings: { theme: 'system', lang: 'auto', contentLang: 'auto', engine: 'auto', size: 10, levels: [0, 1, 2, 3], cats: [], order: 'weak' },
 });
 
 // ---------- validation ----------
