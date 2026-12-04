@@ -3,23 +3,29 @@
 // Light-weight Russian/English stemming: good enough to match word forms
 // («сборщик» / «сборщика» / «сборщиком», «threads» / «thread»), without a dictionary.
 
-const STOP_WORDS = new Set((
-  'и в во на не ни что это как для по с со к ко о об обо от до из за у же ли а но или то бы был была было были быть ' +
+const RU_STOP = 'и в во на не ни что это как для по с со к ко о об обо от до из за у же ли а но или то бы был была было были быть ' +
   'есть так также тоже при если чтобы когда где который которая которое которые его ее её их он она оно они мы вы я ты ' +
   'этот эта эти тот та те все всё весь вся свой своя свои можно нужно нет да очень более менее чем уже еще ещё только ' +
-  'просто может могут будет будут это там тут здесь под над через между после перед без про вот всего каждый любой ' +
-  'the a an of to is are be in on and or for with as by it this that from at not no can'
-).split(' '));
+  'просто может могут будет будут это там тут здесь под над через между после перед без про вот всего каждый любой';
 
-// Longest first, so «ами» is tried before «и».
-const RU_ENDINGS = [
-  'иями', 'ями', 'ами', 'иях', 'ией', 'ого', 'его', 'ому', 'ему', 'ыми', 'ими', 'ость', 'ости', 'ться', 'тся',
-  'ешь', 'ишь', 'ете', 'ите', 'ует', 'уют', 'ают', 'яют', 'ает', 'яет', 'ться',
-  'ых', 'их', 'ой', 'ей', 'ий', 'ый', 'ая', 'яя', 'ое', 'ее', 'ую', 'юю', 'ом', 'ем', 'ах', 'ях', 'ам', 'ям',
-  'ов', 'ев', 'ым', 'им', 'ью', 'ия', 'ие', 'ии', 'ию', 'ть', 'ет', 'ит', 'ют', 'ут', 'ат', 'ят', 'ла', 'ло', 'ли', 'ся', 'сь',
-  'а', 'я', 'о', 'е', 'ы', 'и', 'у', 'ю', 'ь', 'й',
-];
-const EN_ENDINGS = ['ations', 'ation', 'ings', 'ing', 'ies', 'ied', 'ers', 'er', 'ed', 'es', 's'];
+// English function words and very generic verbs/adverbs. Deliberately NOT here: «new», «null», «none», «true»,
+// «false», «type», «set», «get»-like HTTP verbs besides «get» (see below), «put», «post», «delete» — they are tech words.
+// Words that are keywords in some question («in», «is», «as», «not», «or», «and», «with», «for», «get») stay stop words:
+// grader.matchConcept falls back to comparing raw tokens when a key alternative consists only of stop words.
+const EN_STOP = 'the a an of to is are was were be been being am in on at by for with as from into onto over under about above below ' +
+  'between through during before after against within without upon off up down out and or but nor so yet if then else than too ' +
+  'it its this that these those there here he she they them their theirs his her hers him we us our ours you your yours i me my mine ' +
+  'who whom whose which what when where why how whether while whereas although though because since unless until ' +
+  'not no can could will would shall should may might must do does did done doing have has had having ' +
+  'use uses used using make makes made making get gets got getting went going ' +
+  'also just very really quite rather even still only already always often usually sometimes maybe perhaps ' +
+  'such each every any all some other another both either neither more most less least many much few lot lots ' +
+  'one thing things something anything nothing everything ways kind like etc eg ie vs via per ' +
+  'well however therefore thus hence basically actually simply generally typically mainly mostly ' +
+  'yes okay ok need needs needed want wants wanted allow allows allowed ' +
+  'cannot whilst amongst towards onto';
+
+const STOP_WORDS = new Set((RU_STOP + ' ' + EN_STOP).split(' ').filter(Boolean));
 
 const CYR = /[а-я]/;
 const VOWEL = /[аеиоуыэюяь]/;

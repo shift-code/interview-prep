@@ -1,3 +1,4 @@
+// i18n-ignore-file (the language names are shown in their own language on purpose)
 // Tiny i18n engine: namespaced JSON locale files, ICU-style plurals via Intl.PluralRules,
 // fallback chain «current → en → ru». No dependencies, so any module may import it.
 //

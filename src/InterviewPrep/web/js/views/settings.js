@@ -153,7 +153,7 @@ export default function settings(root) {
     const ai = getAiStatus();
     if (!hasHost) return t('settings.about.dataBrowser');
     if (ai.dataDir) return th('settings.about.dataDir', { dir: ai.dataDir });
-    return t(platform === 'photino' ? 'settings.about.dataPhotino' : 'settings.about.dataWebview2') && th(platform === 'photino' ? 'settings.about.dataPhotino' : 'settings.about.dataWebview2');
+    return th(platform === 'photino' ? 'settings.about.dataPhotino' : 'settings.about.dataWebview2');
   };
 
   const aboutBlock = () => {
@@ -170,18 +170,19 @@ export default function settings(root) {
   const render = (autofocus = false) => {
     if (!alive) return;
     const s = state.settings;
-    const focusSel = document.activeElement?.closest?.('[data-act],[data-theme]') && root.contains(document.activeElement)
-      ? (document.activeElement.dataset.act ? `[data-act="${document.activeElement.dataset.act}"]` : `[data-theme="${document.activeElement.dataset.theme}"]`) : null;
+    const focusSel = document.activeElement?.closest?.('[data-act],[data-theme],[data-lang]') && root.contains(document.activeElement)
+      ? (document.activeElement.dataset.act ? `[data-act="${document.activeElement.dataset.act}"]` : document.activeElement.dataset.lang ? `[data-lang="${document.activeElement.dataset.lang}"]` : `[data-theme="${document.activeElement.dataset.theme}"]`) : null;
     root.innerHTML = `<div class="page page-narrow st">
-      <div class="page-head"><div><h1>Настройки</h1><p>Оформление, проверка ответов и ваши данные.</p></div></div>
+      <div class="page-head"><div><h1>${esc(t('settings.title'))}</h1><p>${esc(t('settings.subtitle'))}</p></div></div>
       <div class="panel">
-        <section class="setting"><div><h4>Тема</h4><p>Оформление интерфейса. «Как в системе» следует теме Windows.</p></div>
-          <div><div class="seg" role="group" aria-label="Тема">${THEMES.map(([v, t, ic]) =>
-            `<button class="${s.theme === v ? 'on' : ''}" data-theme="${v}" aria-pressed="${s.theme === v}">${icon(ic, 13)}${t}</button>`).join('')}</div></div></section>
-        <section class="setting"><div><h4>Проверка ответов</h4><p>Как анализируются письменные ответы в тренировке.</p></div><div>${aiBlock()}</div></section>
-        <section class="setting"><div><h4>Данные</h4><p>Прогресс хранится локально. Экспорт позволяет сделать резервную копию или перенести его на другой компьютер.</p></div>
+        <section class="setting"><div><h4>${esc(t('settings.theme.title'))}</h4><p>${esc(t('settings.theme.desc'))}</p></div>
+          <div><div class="seg" role="group" aria-label="${esc(t('settings.theme.label'))}">${THEMES.map(([v, ic]) =>
+            `<button class="${s.theme === v ? 'on' : ''}" data-theme="${v}" aria-pressed="${s.theme === v}">${icon(ic, 13)}${esc(t(`settings.theme.${v}`))}</button>`).join('')}</div></div></section>
+        <section class="setting"><div><h4>${esc(t('settings.lang.title'))}</h4><p>${esc(t('settings.lang.desc'))}</p></div><div>${langBlock()}</div></section>
+        <section class="setting"><div><h4>${esc(t('settings.engine.title'))}</h4><p>${esc(t('settings.engine.desc'))}</p></div><div>${aiBlock()}</div></section>
+        <section class="setting"><div><h4>${esc(t('settings.data.title'))}</h4><p>${esc(t('settings.data.desc'))}</p></div>
           <div>${dataBlock()}</div></section>
-        <section class="setting"><div><h4>О приложении</h4><p>Тренажёр вопросов для собеседований.</p></div><div>${aboutBlock()}</div></section>
+        <section class="setting"><div><h4>${esc(t('settings.about.title'))}</h4><p>${esc(t('settings.about.desc'))}</p></div><div>${aboutBlock()}</div></section>
       </div></div>`;
     const target = (autofocus && root.querySelector('[data-autofocus]')) || (focusSel && root.querySelector(focusSel));
     target?.focus({ preventScroll: true });
@@ -200,20 +201,20 @@ export default function settings(root) {
     const input = root.querySelector('[data-key]');
     const key = input.value.trim();
     ui.testMsg = null;
-    if (!key) { ui.keyMsg = { tone: 'err', text: 'Вставь ключ в поле выше.' }; render(); return root.querySelector('[data-key]')?.focus(); }
-    if (/\s/.test(key)) { ui.keyMsg = { tone: 'err', text: 'В ключе не должно быть пробелов и переносов строк.' }; render(); return; }
-    if (!key.startsWith('sk-ant-')) { ui.keyMsg = { tone: 'err', text: 'Похоже, это не ключ Anthropic: он начинается с «sk-ant-».' }; render(); return; }
+    if (!key) { ui.keyMsg = { tone: 'err', text: t('settings.key.empty') }; render(); return root.querySelector('[data-key]')?.focus(); }
+    if (/\s/.test(key)) { ui.keyMsg = { tone: 'err', text: t('settings.key.spaces') }; render(); return; }
+    if (!key.startsWith('sk-ant-')) { ui.keyMsg = { tone: 'err', text: t('settings.key.prefix') }; render(); return; }
     ui.keyMsg = null;
     root.querySelectorAll('.st-msg').forEach(m => m.remove());
-    busy(btn, 'Проверяем ключ…');
+    busy(btn, t('settings.key.checking'));
     input.disabled = true;
     try {
       await call('ai.setKey', { key }, 30_000);
       await refreshAiStatus();
-      ui.keyMsg = { tone: 'ok', text: 'Ключ проверен и сохранён.' };
-      if (state.settings.engine === 'offline') { state.settings.engine = 'auto'; save(); ui.keyMsg.text += ' Проверка через Claude включена.'; }
+      ui.keyMsg = { tone: 'ok', text: t('settings.key.saved') };
+      if (state.settings.engine === 'offline') { state.settings.engine = 'auto'; save(); ui.keyMsg.text = t('settings.key.savedEngineOn'); }
     } catch (err) {
-      ui.keyMsg = { tone: 'err', text: `Ключ не сохранён: ${err.message}` };
+      ui.keyMsg = { tone: 'err', text: t('settings.key.saveFailed', { error: describeError(err) }) };
     }
     render();
   };
@@ -225,6 +226,13 @@ export default function settings(root) {
   };
 
   root.onchange = async e => {
+    if (e.target.dataset.lang) {
+      // interface / question language: save, then reload so the strings and the question bank are loaded again
+      state.settings[e.target.dataset.lang] = e.target.value;
+      save();
+      location.reload();
+      return;
+    }
     if (e.target.name === 'engine') { state.settings.engine = e.target.value; save(); ui.testMsg = null; render(); root.querySelector(`input[name=engine][value="${e.target.value}"]`)?.focus(); return; }
     if (!e.target.matches('[data-file]')) return;
     const file = e.target.files[0];
@@ -232,48 +240,48 @@ export default function settings(root) {
     if (!file) return;
     ui.confirmReset = false;
     try {
-      if (file.size > MAX_IMPORT) throw new Error('Файл слишком большой для экспорта Interview Prep.');
+      if (file.size > MAX_IMPORT) throw new Error(t('settings.import.errTooLarge'));
       const { data, summary } = parseBackup(await file.text());
       ui.pendingImport = { name: file.name, data, summary };
     } catch (err) {
       ui.pendingImport = null;
-      toast(`Импорт не выполнен: ${err.message}`, 'err');
+      toast(t('settings.data.importFailed', { error: describeError(err) }), 'err');
     }
     render(true);
   };
 
   root.onclick = async e => {
-    const t = e.target.closest('[data-theme],[data-act]');
-    if (!t || t.disabled) return;
-    if (t.dataset.theme) { state.settings.theme = t.dataset.theme; save(); applyTheme(); return render(); }
-    switch (t.dataset.act) {
+    const el = e.target.closest('[data-theme],[data-act]');
+    if (!el || el.disabled) return;
+    if (el.dataset.theme) { state.settings.theme = el.dataset.theme; save(); applyTheme(); return render(); }
+    switch (el.dataset.act) {
       case 'save-key': return; // handled by form submit
       case 'reveal-key': {
         const input = root.querySelector('[data-key]');
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        t.setAttribute('aria-label', show ? 'Скрыть ключ' : 'Показать ключ');
-        t.title = t.getAttribute('aria-label');
+        el.setAttribute('aria-label', t(show ? 'settings.key.hide' : 'settings.key.show'));
+        el.title = el.getAttribute('aria-label');
         return input.focus();
       }
       case 'ask-remove': ui.confirmRemove = true; return render(true);
       case 'cancel-remove': ui.confirmRemove = false; return render();
       case 'remove-key':
         ui.testMsg = null;
-        busy(t, 'Удаляем…');
+        busy(el, t('settings.key.removing'));
         try {
           await call('ai.setKey', { key: '' }, 10_000);
           await refreshAiStatus();
-          ui.keyMsg = { tone: 'ok', text: getAiStatus().configured ? 'Сохранённый ключ удалён. Используется ключ из переменной окружения.' : 'Ключ удалён. Ответы проверяет офлайн-анализ.' };
-        } catch (err) { ui.keyMsg = { tone: 'err', text: `Не удалось удалить ключ: ${err.message}` }; }
+          ui.keyMsg = { tone: 'ok', text: t(getAiStatus().configured ? 'settings.key.removedEnv' : 'settings.key.removed') };
+        } catch (err) { ui.keyMsg = { tone: 'err', text: t('settings.key.removeFailed', { error: describeError(err) }) }; }
         ui.confirmRemove = false;
         return render();
       case 'test':
-        busy(t, 'Проверяем…');
+        busy(el, t('settings.ai.testing'));
         try {
           await call('ai.test', {}, 30_000);
-          ui.testMsg = { tone: 'ok', text: `Claude на связи · ${fmtTime(new Date())}` };
-        } catch (err) { ui.testMsg = { tone: 'err', text: `Нет связи с Claude: ${err.message}` }; }
+          ui.testMsg = { tone: 'ok', text: t('settings.ai.testOk', { time: fmtTime(new Date()) }) };
+        } catch (err) { ui.testMsg = { tone: 'err', text: t('settings.ai.testFail', { error: describeError(err) }) }; }
         return render();
       case 'export': {
         const url = URL.createObjectURL(new Blob([exportJSON()], { type: 'application/json' }));
@@ -282,7 +290,7 @@ export default function settings(root) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
-        toast('Файл экспорта сохранён в «Загрузки»');
+        toast(t('settings.data.exported'));
         return;
       }
       case 'import': ui.confirmReset = false; return root.querySelector('[data-file]').click();
@@ -291,8 +299,8 @@ export default function settings(root) {
         try {
           importJSON(JSON.stringify(ui.pendingImport.data));
           applyTheme();
-          toast(`Прогресс импортирован: ${plural(ui.pendingImport.summary.cards, 'карточка', 'карточки', 'карточек')}`);
-        } catch (err) { toast(`Импорт не выполнен: ${err.message}`, 'err'); }
+          toast(t('settings.data.imported', { n: ui.pendingImport.summary.cards }));
+        } catch (err) { toast(t('settings.data.importFailed', { error: describeError(err) }), 'err'); }
         ui.pendingImport = null;
         return render();
       case 'ask-reset': ui.confirmReset = true; ui.pendingImport = null; return render(true);
@@ -300,10 +308,10 @@ export default function settings(root) {
       case 'do-reset': {
         const keep = { ...state.settings };
         reset();
-        state.settings = keep; // «сбросить прогресс» не трогает тему и способ проверки
+        state.settings = keep; // resetting progress keeps the settings (theme, language, checking method)
         save();
         ui.confirmReset = false;
-        toast('Прогресс сброшен');
+        toast(t('settings.data.resetDone'));
         return render();
       }
     }

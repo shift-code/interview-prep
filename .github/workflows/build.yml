@@ -91,7 +91,7 @@ jobs:
         if: matrix.rid == 'osx-arm64'
         env:
           INTERVIEWPREP_DATA: ${{ runner.temp }}/ip-data
-        run: "dist/Interview Prep.app/Contents/MacOS/InterviewPrep" --smoke
+        run: '"dist/Interview Prep.app/Contents/MacOS/InterviewPrep" --smoke'
       - name: Zip
         run: |
           cd dist

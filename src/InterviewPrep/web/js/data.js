@@ -91,7 +91,7 @@ export function loadBank(lang = 'ru') {
   return loading.get(lang);
 }
 
-const fold = s => String(s).toLowerCase().replace(/ё/g, 'е');
+const fold = s => String(s).toLowerCase().replace(/ё/g, 'е'); // i18n-ignore
 
 export function select({ cats = [], levels = [0, 1, 2, 3], query = '' } = {}) {
   const q = fold(query.trim());

@@ -125,6 +125,22 @@
 .st-about + .st-label { margin-top: 18px; }
 .st-keys dt { white-space: nowrap; color: var(--text-2); }
 
+/* language selects: two columns when there is room, labels may be long in other languages */
+.st-lang { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 16px; }
+.st-lang-field { min-width: 0; }
+.st-lang .st-label { margin-bottom: 6px; }
+.st-lang-hint { grid-column: 1 / -1; margin: 0; }
+.st-about dd, .st-keys dd, .st-key-field, .st-confirm p { overflow-wrap: anywhere; }
+.st-about code { overflow-wrap: anywhere; }
+.st-confirm-inline { flex-wrap: wrap; }
+
+/* longer translated labels: allow wrapping instead of overflowing */
+.rv-box-name, .rv-tally .tag, .rv-mode .sub, .lib-bar > .row { overflow-wrap: anywhere; }
+.rv-mode .btn { max-width: 100%; white-space: normal; height: auto; min-height: 34px; padding-top: 6px; padding-bottom: 6px; text-align: left; }
+.rv-top { flex-wrap: wrap; }
+.lib-bar { flex-wrap: wrap; }
+.lib-bar > .row[role="group"] { flex-wrap: wrap; }
+
 @media (max-width: 960px) {
   .rv-box { grid-template-columns: 110px 1fr 36px; }
   .lib-list .qrow-body { padding-left: 20px; }
