@@ -1,265 +1,697 @@
 import { bank, LEVELS, select } from '../data.js';
 import { state, save, card, status, recordAnswer, overrideCorrect, addSession } from '../store.js';
 import { check, aiActive, getAiStatus } from '../checker.js';
-import { verdictFor } from '../grader.js';
-import { icon, esc, md, ring, bar, catMark, levelTag, shuffle, toast, plural, fmtDuration, pct } from '../ui.js';
+import { gradeOffline, verdictFor } from '../grader.js';
+import { normalize, stem, stemMatch, tokenize, isStop } from '../text.js';
+import { icon, esc, md, ring, catMark, levelTag, shuffle, toast, plural, fmtDuration } from '../ui.js';
 
-// The session lives at module level so leaving the page and coming back does not lose it.
+// ---------------------------------------------------------------------------------------------
+// Module-level state: the session survives leaving the page, so the user can come back to it
+// (with the draft answer and the per-question clock intact).
+// ---------------------------------------------------------------------------------------------
 let session = null;
 let draft = { cats: null, levels: null };
+let compareMode = 'side';   // result screen: 'side' (answer | reference) or 'ref' (reference only)
+let mounted = null;         // { render } of the live view, null while another page is open
 
 const SIZES = [5, 10, 15, 20, 30];
 const ORDERS = [['weak', 'Сначала слабые'], ['new', 'Только новые'], ['random', 'Случайно']];
 const PRIORITY = { weak: 0, learning: 1, new: 2, mastered: 3 };
+const STRONG = 75;
+const SKIP_WAIT_MS = 5000;  // after this, a slow AI check can be replaced by the offline analysis
 
-function pickQuestions({ cats, levels, size, order }) {
+const PRESETS = [
+  { id: 'warmup', title: 'Быстрая разминка', sub: '5 вопросов, сначала слабые', icon: 'flame', size: 5, order: 'weak' },
+  { id: 'fresh', title: 'Новые вопросы', sub: '10 ещё не отвеченных', icon: 'star', size: 10, order: 'new' },
+  { id: 'mistakes', title: 'Работа над ошибками', sub: 'Только слабые и неуверенные', icon: 'review', size: 10, order: 'mistakes' },
+  { id: 'marathon', title: 'Марафон', sub: '30 вопросов вперемешку', icon: 'target', size: 30, order: 'random' },
+];
+
+const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+const toneOf = score => verdictFor(score).tone;
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- question selection ----------
+
+function poolFor(order, cats, levels) {
   let pool = select({ cats, levels });
   if (order === 'new') pool = pool.filter(q => status(q.id) === 'new');
-  pool = shuffle(pool);
-  if (order === 'weak') {
+  else if (order === 'mistakes') pool = pool.filter(q => ['weak', 'learning'].includes(status(q.id)));
+  return pool;
+}
+
+function pickQuestions({ cats, levels, size, order }) {
+  const pool = shuffle(poolFor(order, cats, levels));
+  if (order === 'weak' || order === 'mistakes') {
     pool.sort((a, b) => (PRIORITY[status(a.id)] - PRIORITY[status(b.id)]) || (card(a.id).due - card(b.id).due));
   }
   return pool.slice(0, size).map(q => q.id);
 }
 
+// ---------- session lifecycle ----------
+
 function start(ids, config) {
-  session = { ids, i: 0, results: [], phase: 'answer', startedAt: Date.now(), qStart: Date.now(), config, answer: '' };
+  session = {
+    ids, i: 0, results: [], phase: 'answer', config, answer: '', saved: false,
+    startedAt: Date.now(), qAcc: 0, qRun: Date.now(), qMs: 0, token: null,
+  };
 }
+
+/** Time spent on the current question; the clock is paused while the page is not open. */
+const elapsed = s => s.qAcc + (s.qRun ? Date.now() - s.qRun : 0);
+function pauseClock(s) { if (s?.qRun) { s.qAcc += Date.now() - s.qRun; s.qRun = null; } }
+function resumeClock(s) { if (s?.phase === 'answer' && !s.qRun) s.qRun = Date.now(); }
+
+/** Saves the session to history once (also for sessions finished early). */
+function finalize(s) {
+  s.token = null;
+  if (!s.saved && s.results.length) {
+    const avg = Math.round(s.results.reduce((a, r) => a + r.result.score, 0) / s.results.length);
+    addSession({
+      size: s.results.length, avg, engine: s.results[0].result.engine,
+      cats: s.config.cats || [], levels: s.config.levels || [0, 1, 2, 3],
+    });
+    s.saved = true;
+  }
+}
+
+const rerender = () => mounted?.render();
+
+// ---------- view ----------
 
 export default function practice(root, params) {
   if (params.ids) {
-    start(params.ids.split(','), { cats: [], levels: [0, 1, 2, 3], single: true });
+    const ids = params.ids.split(',').filter(id => bank.byId.has(id));
+    if (session && !session.saved) finalize(session);
+    if (ids.length) start(ids, { cats: [], levels: [0, 1, 2, 3], single: ids.length === 1 });
+    else { session = null; toast('Вопрос не найден'); }
     history.replaceState(null, '', '#/practice');
   } else if (params.cats || params.levels) {
+    if (session && !session.saved) finalize(session);
     session = null;
-    draft.cats = params.cats ? params.cats.split(',') : [];
-    draft.levels = params.levels ? params.levels.split(',').map(Number) : [...state.settings.levels];
+    draft.cats = params.cats ? params.cats.split(',').filter(id => bank.catById.has(id)) : [];
+    const lv = params.levels ? params.levels.split(',').map(Number).filter(l => LEVELS[l]) : [];
+    draft.levels = lv.length ? lv : [...state.settings.levels];
     history.replaceState(null, '', '#/practice');
   }
 
   let timer = null;
   const render = () => {
     clearInterval(timer);
+    timer = null;
     if (!session) return renderSetup(root);
     if (session.phase === 'summary') return renderSummary(root);
+    if (session.phase === 'result') return renderResult(root);
     renderQuestion(root);
-    if (session.phase === 'answer') {
-      const t = root.querySelector('[data-timer]');
-      timer = setInterval(() => { if (t) t.textContent = fmtDuration(Date.now() - session.qStart); }, 1000);
-    }
+    timer = setInterval(() => tick(root), 1000);
   };
 
   async function submit(giveUp = false) {
-    const id = session.ids[session.i];
-    const answer = giveUp ? '' : session.answer.trim();
-    if (!giveUp && answer.length < 3) { toast('Напиши ответ или нажми «Не знаю»'); return; }
-    session.phase = 'checking';
+    const s = session;
+    if (!s || s.phase !== 'answer') return;              // double submit / wrong phase
+    const text = giveUp ? '' : s.answer.trim();
+    if (!giveUp && text.length < 3) {
+      toast('Напиши хотя бы пару предложений или нажми «Не знаю»');
+      root.querySelector('[data-answer]')?.focus();
+      return;
+    }
+    pauseClock(s);
+    s.qMs = elapsed(s);
+    s.phase = 'checking';
+    s.checkStartedAt = Date.now();
+    s.pending = text;
+    const token = s.token = {};
     render();
-    const result = await check(bank.byId.get(id), answer);
+    const q = bank.byId.get(s.ids[s.i]);
+    let result;
+    try { result = await check(q, text); } catch (err) { result = { ...gradeOffline(q, text), fallbackReason: err.message }; }
+    accept(s, token, result);
+  }
+
+  /** Applies a grading result, unless the check was cancelled or superseded meanwhile. */
+  function accept(s, token, result) {
+    if (session !== s || s.phase !== 'checking' || s.token !== token) return;
+    const id = s.ids[s.i];
+    s.token = null;
     recordAnswer(id, result.score);
-    session.results.push({ id, answer, result, ms: Date.now() - session.qStart });
-    session.phase = 'result';
-    render();
-    if (result.fallbackReason) toast(`Claude недоступен (${result.fallbackReason}). Использован офлайн-анализ.`, 'err');
+    s.results.push({ id, answer: s.pending, result, ms: s.qMs, fresh: true });
+    s.phase = 'result';
+    s.resultAt = Date.now();
+    rerender();                                           // only if the page is still open
+  }
+
+  function skipWait() {
+    const s = session;
+    if (!s || s.phase !== 'checking') return;
+    const q = bank.byId.get(s.ids[s.i]);
+    accept(s, s.token, { ...gradeOffline(q, s.pending), skipped: true });
   }
 
   function next() {
-    session.i++;
-    session.answer = '';
-    if (session.i >= session.ids.length) {
-      const avg = Math.round(session.results.reduce((a, r) => a + r.result.score, 0) / session.results.length);
-      addSession({ size: session.results.length, avg, engine: session.results[0]?.result.engine, cats: session.config.cats, levels: session.config.levels });
-      session.phase = 'summary';
-    } else {
-      session.phase = 'answer';
-      session.qStart = Date.now();
+    const s = session;
+    if (!s || s.phase !== 'result') return;
+    s.i++;
+    s.answer = '';
+    if (s.i >= s.ids.length) { finalize(s); s.phase = 'summary'; }
+    else { s.phase = 'answer'; s.qAcc = 0; s.qRun = Date.now(); s.qMs = 0; }
+    render();
+    root.scrollTop = 0;
+  }
+
+  function quit(force = false) {
+    const s = session;
+    if (!s) return;
+    if (!force && s.phase === 'answer' && s.answer.trim()) {
+      const box = root.querySelector('[data-confirm]');
+      if (box) { box.hidden = false; box.querySelector('[data-act=quit-yes]')?.focus(); return; }
     }
+    if (!s.results.length) { session = null; return render(); }
+    finalize(s);
+    s.phase = 'summary';
     render();
   }
 
+  function startWith(cfg) {
+    const ids = pickQuestions(cfg);
+    if (!ids.length) { toast('По выбранным фильтрам вопросов нет'); return; }
+    state.settings.cats = cfg.cats;
+    state.settings.levels = cfg.levels;
+    save();
+    start(ids, cfg);
+    render();
+  }
+
+  const currentFilters = () => ({ cats: draft.cats ?? state.settings.cats, levels: draft.levels ?? state.settings.levels });
+
   root.onclick = e => {
-    const t = e.target.closest('[data-act],[data-cat],[data-level],[data-size],[data-order]');
-    if (!t) return;
+    const t = e.target.closest('[data-act],[data-cat],[data-level],[data-size],[data-order],[data-preset],[data-view]');
+    if (!t || t.disabled) return;
     const s = state.settings;
     if (t.dataset.cat !== undefined) {
       const id = t.dataset.cat;
-      const set = new Set(draft.cats ?? s.cats);
+      const set = new Set(currentFilters().cats);
       if (id === '*') set.clear(); else set.has(id) ? set.delete(id) : set.add(id);
       draft.cats = [...set];
       return render();
     }
     if (t.dataset.level !== undefined) {
       const l = Number(t.dataset.level);
-      const set = new Set(draft.levels ?? s.levels);
+      const set = new Set(currentFilters().levels);
       if (set.has(l) && set.size === 1) return toast('Нужен хотя бы один уровень');
       set.has(l) ? set.delete(l) : set.add(l);
-      draft.levels = [...set].sort();
+      draft.levels = [...set].sort((a, b) => a - b);
       return render();
     }
     if (t.dataset.size) { s.size = Number(t.dataset.size); save(); return render(); }
     if (t.dataset.order) { s.order = t.dataset.order; save(); return render(); }
+    if (t.dataset.preset) {
+      const p = PRESETS.find(x => x.id === t.dataset.preset);
+      return startWith({ ...currentFilters(), size: p.size, order: p.order, preset: p.title });
+    }
+    if (t.dataset.view) {
+      compareMode = t.dataset.view;
+      const box = root.querySelector('.pr-compare');
+      box?.classList.toggle('mode-ref', compareMode === 'ref');
+      box?.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === compareMode));
+      return;
+    }
     switch (t.dataset.act) {
-      case 'start': {
-        const cfg = { cats: draft.cats ?? s.cats, levels: draft.levels ?? s.levels, size: s.size, order: s.order };
-        const ids = pickQuestions(cfg);
-        if (!ids.length) return toast('По выбранным фильтрам вопросов нет');
-        s.cats = cfg.cats; s.levels = cfg.levels; save();
-        start(ids, cfg);
-        return render();
-      }
+      case 'start': return startWith({ ...currentFilters(), size: s.size, order: s.order });
       case 'submit': return submit(false);
       case 'giveup': return submit(true);
+      case 'skip-wait': return skipWait();
       case 'next': return next();
       case 'override': {
-        const r = session.results.at(-1);
+        const r = session?.results.at(-1);
+        if (!r || r.result.overridden) return;
         overrideCorrect(r.id);
         r.result = { ...r.result, score: 100, verdict: 'strong', overridden: true };
+        r.fresh = true;
         toast('Ответ засчитан как верный');
         return render();
       }
-      case 'quit': if (!session.results.length || confirm('Завершить тренировку? Уже данные ответы сохранятся.')) { session = null; render(); } return;
+      case 'quit': return quit(false);
+      case 'quit-yes': return quit(true);
+      case 'quit-no': {
+        const box = root.querySelector('[data-confirm]');
+        if (box) box.hidden = true;
+        return root.querySelector('[data-answer]')?.focus();
+      }
       case 'again': session = null; return render();
+      case 'same': {
+        const { cats, levels, size, order, preset } = session.config;
+        return startWith({ cats, levels, size, order, preset });
+      }
       case 'retry': {
-        const weak = session.results.filter(r => r.result.score < 75).map(r => r.id);
-        start(shuffle(weak), session.config);
+        const weak = session.results.filter(r => r.result.score < STRONG).map(r => r.id);
+        if (!weak.length) return;
+        start(shuffle([...new Set(weak)]), { ...session.config, preset: null, retry: true });
         return render();
       }
     }
   };
 
-  root.oninput = e => { if (e.target.matches('[data-answer]')) { session.answer = e.target.value; updateCounter(root); } };
+  root.oninput = e => {
+    if (!e.target.matches('[data-answer]') || !session) return;
+    session.answer = e.target.value;
+    autosize(e.target);
+    updateCounter(root);
+  };
 
   const onKey = e => {
-    if (!session) {
-      if (e.key === 'Enter' && !e.target.closest?.('input,textarea')) root.querySelector('[data-act=start]')?.click();
+    if (e.defaultPrevented || e.isComposing) return;
+    const field = e.target.closest?.('input,textarea,select');
+    const button = e.target.closest?.('button,summary,a');
+    if (e.key === 'Escape') {
+      const box = root.querySelector('[data-confirm]');
+      if (box && !box.hidden) { e.preventDefault(); box.hidden = true; root.querySelector('[data-answer]')?.focus(); }
       return;
     }
-    if (session.phase === 'answer' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(false); }
-    else if (session.phase === 'result' && e.key === 'Enter' && !e.target.closest?.('textarea')) { e.preventDefault(); next(); }
+    if (e.key !== 'Enter' || e.repeat || e.altKey || e.shiftKey) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (!session) {
+      // Enter starts the session from anywhere on the setup screen (Space still toggles a focused chip),
+      // except on the preset cards and the start button themselves, which handle it natively.
+      if (field || e.target.closest?.('[data-preset],[data-act]')) return;
+      e.preventDefault();
+      root.querySelector('[data-act=start]')?.click();
+      return;
+    }
+    if (session.phase === 'answer') {
+      if (mod) { e.preventDefault(); submit(false); }
+    } else if (session.phase === 'result') {
+      if (button && !mod) return;                          // let a focused button act on its own
+      if (field && !mod) return;
+      if (Date.now() - (session.resultAt || 0) < 400) return; // swallow the tail of the submit keystroke
+      e.preventDefault();
+      next();
+    }
   };
+
+  const onVisible = () => {
+    if (!session) return;
+    if (document.hidden) pauseClock(session); else resumeClock(session);
+  };
+
+  mounted = { render };
+  resumeClock(session);
   document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', onVisible);
   render();
-  return () => { clearInterval(timer); document.removeEventListener('keydown', onKey); root.onclick = root.oninput = null; };
+  return () => {
+    clearInterval(timer);
+    pauseClock(session);
+    if (mounted?.render === render) mounted = null;
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onVisible);
+    root.onclick = root.oninput = null;
+  };
 }
+
+// ---------- shared bits ----------
+
+function tick(root) {
+  if (!session) return;
+  const t = root.querySelector('[data-timer]');
+  if (t && session.phase === 'answer') t.textContent = fmtDuration(elapsed(session));
+  const w = root.querySelector('[data-wait]');
+  if (w && session.phase === 'checking') w.textContent = `${Math.round((Date.now() - session.checkStartedAt) / 1000)} с`;
+}
+
+function autosize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = `${ta.scrollHeight + 2}px`;
+}
+
+const HINTS = [
+  [0, '', 'Структура: что это → как работает → когда применять, пример'],
+  [1, 'short', 'Коротковато — добавь, как это работает и зачем'],
+  [15, 'ok', 'Хороший объём для устного ответа'],
+  [160, 'long', 'Развёрнуто — убедись, что главное сказано в начале'],
+];
 
 function updateCounter(root) {
   const el = root.querySelector('[data-counter]');
-  if (el) el.textContent = plural(session.answer.trim().split(/\s+/).filter(Boolean).length, 'слово', 'слова', 'слов');
+  if (!el || !session) return;
+  const n = words(session.answer);
+  const [, tone, text] = HINTS.filter(([min]) => n >= min).at(-1);
+  el.className = `pr-counter ${tone}`;
+  el.innerHTML = n ? `<b class="num">${esc(plural(n, 'слово', 'слова', 'слов'))}</b><span>${esc(text)}</span>` : `<span>${esc(text)}</span>`;
 }
 
 function engineNote() {
-  if (aiActive()) return `<span class="tag accent">${icon('spark', 12)}&nbsp;Claude · ${esc(getAiStatus().model || '')}</span>`;
-  return '<span class="tag">Офлайн-анализ</span>';
+  if (aiActive()) return `<span class="tag accent">${icon('spark', 12)}&nbsp;Проверка: Claude${getAiStatus().model ? ` · ${esc(getAiStatus().model)}` : ''}</span>`;
+  return `<span class="tag" title="Ответ сравнивается с ключевыми понятиями эталона">Проверка: офлайн-анализ</span>`;
 }
+
+function steps() {
+  const s = session;
+  return `<div class="pr-steps" aria-hidden="true">${s.ids.map((id, k) => {
+    const r = s.results[k];
+    const cls = r ? toneOf(r.result.score) : k === s.i ? 'cur' : '';
+    return `<i class="${cls}"></i>`;
+  }).join('')}</div>`;
+}
+
+function header() {
+  const s = session, n = s.ids.length;
+  const time = s.phase === 'answer' ? elapsed(s) : s.phase === 'result' ? s.results.at(-1).ms : s.qMs;
+  return `<div class="pr-top">
+    ${n > 1 ? steps() : ''}
+    <div class="pr-top-row">
+      <span class="pr-pos">${n > 1 ? `Вопрос <b class="num">${Math.min(s.i + 1, n)}</b> из <span class="num">${n}</span>` : 'Один вопрос'}</span>
+      ${s.config.preset ? `<span class="tag">${esc(s.config.preset)}</span>` : s.config.retry ? '<span class="tag warn">Повтор слабых</span>' : ''}
+      <span class="spacer"></span>
+      <span class="pr-timer" title="Время на вопрос">${icon('clock', 14)}<span class="num" data-timer>${fmtDuration(time)}</span></span>
+      <button class="btn ghost sm" data-act="quit" title="${s.results.length ? 'Завершить и показать итоги' : 'Вернуться к настройкам'}">${icon('x', 14)}Завершить</button>
+    </div>
+    <div class="pr-confirm" data-confirm hidden role="alertdialog" aria-label="Подтверждение">
+      <span>Черновик ответа не будет проверен.${s.results.length ? ' Уже данные ответы сохранятся.' : ''}</span>
+      <span class="spacer"></span>
+      <button class="btn sm" data-act="quit-no">Продолжить <kbd>Esc</kbd></button>
+      <button class="btn sm danger" data-act="quit-yes">Завершить</button>
+    </div>
+  </div>`;
+}
+
+/** Opens the question panel; the caller appends content and closes the div. */
+function questionCard(q, compact = false) {
+  const cat = bank.catById.get(q.cat);
+  const st = status(q.id), c = card(q.id);
+  const stTag = st === 'new' ? '<span class="tag accent">Новый</span>'
+    : st === 'weak' ? '<span class="tag err">Слабое место</span>'
+    : st === 'mastered' ? '<span class="tag ok">Освоено</span>' : '<span class="tag warn">В процессе</span>';
+  const best = c.best != null && session.phase === 'answer' ? `<span class="faint num" title="Лучший результат">лучший ${c.best}</span>` : '';
+  return `<div class="panel qcard pr-q ${compact ? 'compact' : ''}">
+    <div class="meta">${catMark(cat, 's')}<span class="muted">${esc(cat.name)}</span>${levelTag(q.l)}${session.phase === 'answer' ? stTag : ''}<span class="spacer"></span>${best}</div>
+    <div class="qtext">${md(q.q)}</div>`;
+}
+
+// ---------- setup ----------
 
 function renderSetup(root) {
   const s = state.settings;
   const cats = new Set(draft.cats ?? s.cats);
   const levels = new Set(draft.levels ?? s.levels);
-  const available = select({ cats: [...cats], levels: [...levels] });
+  const lv = [...levels];
+  const cs = [...cats];
+  const available = select({ cats: cs, levels: lv });
   const fresh = available.filter(q => status(q.id) === 'new').length;
+  const pool = poolFor(s.order, cs, lv).length;
+  const n = Math.min(s.size, pool);
 
-  root.innerHTML = `<div class="page page-narrow">
-    <div class="page-head"><div><h1>Тренировка</h1><p>Отвечай своими словами, как на собеседовании. Ответ проверяется по ключевым понятиям.</p></div></div>
+  const presets = PRESETS.map(p => {
+    const m = poolFor(p.order, cs, lv).length;
+    return `<button class="pr-preset" data-preset="${p.id}" ${m ? '' : 'disabled'}>
+      <span class="pr-preset-icon">${icon(p.icon, 18)}</span>
+      <b>${p.title}</b><span class="pr-preset-sub">${p.sub}</span>
+      <span class="pr-preset-n num">${m ? `${Math.min(p.size, m)} из ${m}` : 'нет вопросов'}</span>
+    </button>`;
+  }).join('');
+
+  const catChips = bank.categories.map(c => {
+    const m = select({ cats: [c.id], levels: lv }).length;
+    return `<button class="chip ${cats.has(c.id) ? 'on' : ''}" data-cat="${c.id}" aria-pressed="${cats.has(c.id)}">${catMark(c, 's')}${esc(c.name)}<span class="pr-count num">${m}</span></button>`;
+  }).join('');
+
+  const levelChips = LEVELS.map(l => {
+    const m = select({ cats: cs, levels: [l.id] }).length;
+    return `<button class="chip ${levels.has(l.id) ? 'on' : ''}" data-level="${l.id}" aria-pressed="${levels.has(l.id)}">${l.name}<span class="faint">${l.exp}</span><span class="pr-count num">${m}</span></button>`;
+  }).join('');
+
+  let note = `<b class="num">${plural(n, 'вопрос', 'вопроса', 'вопросов')}</b><span class="muted">из ${pool} подходящих · новых ${fresh}</span>`;
+  if (!available.length) note = '<span class="muted">По выбранным направлениям и уровням вопросов нет</span>';
+  else if (!pool && s.order === 'new') note = '<span class="muted">Новых вопросов не осталось — выбери другой порядок</span>';
+
+  root.innerHTML = `<div class="page page-narrow pr">
+    <div class="page-head"><div><h1>Тренировка</h1><p>Отвечай своими словами, как на собеседовании, и сравнивай с эталоном.</p></div>
+      <div class="actions">${engineNote()}</div></div>
+
+    <div class="pr-section"><span>Быстрый старт</span><span class="faint">по выбранным ниже направлениям и уровням</span></div>
+    <div class="pr-presets">${presets}</div>
+
+    <div class="pr-section"><span>Своя сессия</span></div>
     <div class="panel">
       <div class="setup-block">
-        <div class="label">Направления <button class="btn ghost sm" data-cat="*">${cats.size ? 'Сбросить' : 'Все выбраны'}</button></div>
-        <div class="row">${bank.categories.map(c =>
-          `<button class="chip ${cats.has(c.id) ? 'on' : ''}" data-cat="${c.id}">${catMark(c, 's')}${esc(c.name)}</button>`).join('')}</div>
+        <div class="label">Направления <span class="faint">${cats.size ? `выбрано ${cats.size}` : 'все'}</span></div>
+        <div class="row"><button class="chip ${cats.size ? '' : 'on'}" data-cat="*" aria-pressed="${!cats.size}">Все направления</button>${catChips}</div>
       </div>
       <div class="setup-block">
         <div class="label">Уровень и стаж</div>
-        <div class="row">${LEVELS.map(l =>
-          `<button class="chip ${levels.has(l.id) ? 'on' : ''}" data-level="${l.id}">${l.name}<span class="faint">${l.exp}</span></button>`).join('')}</div>
+        <div class="row">${levelChips}</div>
       </div>
-      <div class="setup-block row" style="gap:28px">
-        <div><div class="label">Вопросов в сессии</div><div class="seg">${SIZES.map(n => `<button class="${s.size === n ? 'on' : ''}" data-size="${n}">${n}</button>`).join('')}</div></div>
+      <div class="setup-block pr-opts">
+        <div><div class="label">Вопросов в сессии</div><div class="seg">${SIZES.map(k => `<button class="${s.size === k ? 'on' : ''}" data-size="${k}">${k}</button>`).join('')}</div></div>
         <div><div class="label">Порядок</div><div class="seg">${ORDERS.map(([id, t]) => `<button class="${s.order === id ? 'on' : ''}" data-order="${id}">${t}</button>`).join('')}</div></div>
       </div>
-      <div class="setup-block row">
-        <div class="muted">Доступно <b class="num" style="color:var(--text)">${available.length}</b> · новых ${fresh}</div>
-        <span class="spacer"></span>${engineNote()}
-        <button class="btn primary lg" data-act="start" ${available.length ? '' : 'disabled'}>${icon('play')}Начать <kbd>Enter</kbd></button>
+      <div class="setup-block pr-start">
+        <div class="pr-start-note">${note}</div>
+        <span class="spacer"></span>
+        <button class="btn primary lg" data-act="start" ${pool ? '' : 'disabled'}>${icon('play')}Начать <kbd>Enter</kbd></button>
       </div>
     </div>
   </div>`;
 }
 
-function header() {
-  const n = session.ids.length, i = session.i;
-  return `<div class="session-top">
-    <span class="num">${Math.min(i + 1, n)} / ${n}</span>${bar(pct(i + (session.phase === 'result' ? 1 : 0), n))}
-    <span class="row" style="gap:6px">${icon('clock', 14)}<span class="num" data-timer>${fmtDuration(Date.now() - session.qStart)}</span></span>
-    <button class="btn ghost sm" data-act="quit">${icon('x', 14)}Завершить</button></div>`;
-}
+// ---------- answering ----------
 
 function renderQuestion(root) {
-  const q = bank.byId.get(session.ids[session.i]);
-  const cat = bank.catById.get(q.cat);
-  const meta = `<div class="meta">${catMark(cat, 's')}<span class="muted">${esc(cat.name)}</span>${levelTag(q.l)}</div>`;
+  const s = session;
+  const q = bank.byId.get(s.ids[s.i]);
+  const busy = s.phase === 'checking';
+  const ai = aiActive();
 
-  if (session.phase === 'answer' || session.phase === 'checking') {
-    const busy = session.phase === 'checking';
-    root.innerHTML = `<div class="page page-narrow">${header()}
-      <div class="panel qcard">${meta}<div class="qtext">${md(q.q)}</div>
-        <div class="answer-box"><textarea class="textarea" data-answer placeholder="Твой ответ… Объясни своими словами: что это, как работает, когда применять." ${busy ? 'disabled' : ''}>${esc(session.answer)}</textarea></div>
-        <div class="answer-foot"><span class="hint" data-counter></span><span class="spacer"></span>
-          <button class="btn ghost" data-act="giveup" ${busy ? 'disabled' : ''}>Не знаю</button>
-          <button class="btn primary" data-act="submit" ${busy ? 'disabled' : ''}>${busy ? '<span class="spinner"></span>Анализ…' : `${icon('check')}Проверить <kbd>Ctrl Enter</kbd>`}</button>
-        </div></div></div>`;
-    updateCounter(root);
-    if (!busy) { const ta = root.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
-    return;
-  }
-
-  const { answer, result } = session.results.at(-1);
-  const v = verdictFor(result.score);
-  const last = session.i + 1 >= session.ids.length;
-  const engine = result.engine === 'ai' ? `${icon('spark', 12)}&nbsp;Проверено Claude` : 'Офлайн-анализ по ключевым понятиям';
-  root.innerHTML = `<div class="page page-narrow">${header()}
-    <div class="panel qcard" style="padding-bottom:20px">${meta}<div class="qtext">${md(q.q)}</div></div>
-    <div class="panel" style="margin-top:12px">
-      <div class="result-head">
-        <div class="ring-wrap">${ring(result.score, 64, 6, v.tone)}<b>${result.score}</b></div>
-        <div style="flex:1"><h3>${result.overridden ? 'Засчитано вручную' : v.title}</h3><p>${esc(result.summary || '')}</p></div>
-        <span class="tag">${engine}</span>
+  root.innerHTML = `<div class="page page-narrow pr">${header()}
+    ${questionCard(q)}
+      <div class="answer-box pr-answer ${busy ? 'busy' : ''}">
+        <textarea class="textarea" data-answer maxlength="8000" spellcheck="true" aria-label="Твой ответ"
+          placeholder="Твой ответ… Объясни своими словами: что это, как работает, когда применять." ${busy ? 'readonly' : ''}>${esc(busy ? s.pending : s.answer)}</textarea>
       </div>
-      <div class="result-body">
-        ${result.covered?.length ? `<div><div class="section-label">${result.engine === 'ai' ? 'Что верно' : 'Раскрыто'}</div><div class="concepts">${result.covered.map(c => `<span class="concept ok">${icon('check', 13)}${esc(c)}</span>`).join('')}</div></div>` : ''}
-        ${result.missing?.length ? `<div><div class="section-label">Не хватает</div><div class="concepts">${result.missing.map(c => `<span class="concept miss">${icon('x', 13)}${esc(c)}</span>`).join('')}</div></div>` : ''}
-        ${result.mistakes?.length ? `<div><div class="section-label">Ошибки и неточности</div><ul class="ai-list">${result.mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
-        <div><div class="section-label">Эталонный ответ</div><div class="reference">${md(q.a)}</div></div>
-        ${answer ? `<div><div class="section-label">Твой ответ</div><div class="yours">${esc(answer)}</div></div>` : ''}
-        <div class="row">
-          ${result.score < 75 && answer ? `<button class="btn ghost" data-act="override" title="Если анализ ошибся, а ответ был правильным">${icon('check', 14)}Мой ответ верный</button>` : ''}
+      ${busy ? `<div class="pr-checking" role="status">
+          <span class="spinner"></span>
+          <span>${ai ? 'Claude анализирует ответ' : 'Анализируем ответ'}…</span><span class="faint num" data-wait>0 с</span>
           <span class="spacer"></span>
-          <button class="btn primary" data-act="next">${last ? 'Итоги' : 'Следующий вопрос'} ${icon('arrowRight', 14)}<kbd>Enter</kbd></button>
-        </div>
-      </div>
+          ${ai ? `<button class="btn sm pr-skip" data-act="skip-wait" style="--d:${SKIP_WAIT_MS}ms">Не ждать — офлайн-анализ</button>` : ''}
+        </div>`
+      : `<div class="answer-foot pr-foot">
+          <span class="pr-counter" data-counter></span>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-act="giveup" title="Показать эталон без проверки">Не знаю</button>
+          <button class="btn primary" data-act="submit">${icon('check')}Проверить <kbd>Ctrl Enter</kbd></button>
+        </div>`}
     </div></div>`;
+
+  const ta = root.querySelector('[data-answer]');
+  autosize(ta);
+  if (busy) return;
+  updateCounter(root);
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 
+// ---------- result ----------
+
+const WORD_RE = /[0-9A-Za-zА-Яа-яЁё_][0-9A-Za-zА-Яа-яЁё_+#]*/g;
+
+function stemList(texts) {
+  const out = new Set();
+  for (const t of texts) for (const w of tokenize(t)) if (!isStop(w) && w.length >= 3) out.add(stem(w));
+  return [...out];
+}
+
+const hits = (word, list) => {
+  const s = stem(normalize(word));
+  return s.length >= 3 && !isStop(s) && list.some(x => stemMatch(s, x));
+};
+
+/** Wraps matching words in text nodes (outside code blocks) with <mark class="...">. */
+function highlight(el, rules) {
+  if (!el || !rules.some(r => r.stems.length)) return;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('pre, mark') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.nodeValue;
+    let last = 0, changed = false;
+    const frag = document.createDocumentFragment();
+    for (const m of text.matchAll(WORD_RE)) {
+      const rule = rules.find(r => hits(m[0], r.stems));
+      if (!rule) continue;
+      changed = true;
+      frag.append(text.slice(last, m.index));
+      const mark = document.createElement('mark');
+      mark.className = rule.cls;
+      mark.textContent = m[0];
+      frag.append(mark);
+      last = m.index + m[0].length;
+    }
+    if (!changed) continue;
+    frag.append(text.slice(last));
+    node.replaceWith(frag);
+  }
+}
+
+function animateScore(root, score) {
+  const fg = root.querySelector('.pr-score .ring-fg');
+  const num = root.querySelector('.pr-score [data-score]');
+  if (!fg || !num || reducedMotion()) return;
+  const target = fg.getAttribute('stroke-dashoffset');
+  fg.style.transition = 'none';
+  fg.style.strokeDashoffset = fg.getAttribute('stroke-dasharray');
+  fg.getBoundingClientRect();
+  fg.style.transition = '';
+  requestAnimationFrame(() => { fg.style.strokeDashoffset = target; });
+  const t0 = performance.now(), dur = 900;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3;
+    num.textContent = Math.round(score * e);
+    if (k < 1 && num.isConnected) requestAnimationFrame(step);
+  };
+  num.textContent = '0';
+  requestAnimationFrame(step);
+}
+
+function conceptList(items, cls, ico) {
+  return `<div class="concepts">${items.map(c => `<span class="concept ${cls}">${icon(ico, 13)}${esc(c)}</span>`).join('')}</div>`;
+}
+
+function renderResult(root) {
+  const s = session;
+  const r = s.results.at(-1);
+  const { answer, result } = r;
+  const q = bank.byId.get(r.id);
+  const v = verdictFor(result.score);
+  const last = s.i + 1 >= s.ids.length;
+  const ai = result.engine === 'ai';
+  const engine = ai ? `<span class="tag accent">${icon('spark', 12)}&nbsp;Проверено Claude</span>` : '<span class="tag">Офлайн-анализ</span>';
+  const title = result.overridden ? 'Засчитано вручную' : !answer ? 'Ответ не дан' : v.title;
+  const summary = result.overridden ? 'Ты отметил ответ как верный — вопрос уйдёт на повторение позже.' : result.summary || '';
+
+  let note = '';
+  if (result.fallbackReason) note = `<div class="pr-note warn">${icon('spark', 14)}<span>Claude недоступен: ${esc(result.fallbackReason)}. Ответ оценён офлайн-анализом по ключевым понятиям — оценка может быть грубее.</span></div>`;
+  else if (result.skipped) note = `<div class="pr-note">${icon('clock', 14)}<span>Проверка Claude прервана — использован офлайн-анализ по ключевым понятиям.</span></div>`;
+  else if (!ai && answer && result.score < STRONG) note = `<div class="pr-note">${icon('eye', 14)}<span>Офлайн-анализ ищет ключевые понятия эталона. Если ты сказал то же другими словами — нажми «Мой ответ верный».</span></div>`;
+
+  const covered = result.covered || [], missing = result.missing || [], mistakes = result.mistakes || [];
+  const conceptsHtml = answer && (covered.length || missing.length) ? `<div class="pr-concepts">
+      <div class="pr-cbox ok"><div class="section-label">${ai ? 'Что верно' : 'Раскрыто'} <span class="num">${covered.length}</span></div>
+        ${covered.length ? conceptList(covered, 'ok', 'check') : '<div class="faint">Ключевые понятия не прозвучали</div>'}</div>
+      <div class="pr-cbox miss"><div class="section-label">Не хватает <span class="num">${missing.length}</span></div>
+        ${missing.length ? conceptList(missing, 'miss', 'x') : '<div class="faint">Всё основное раскрыто</div>'}</div>
+    </div>` : '';
+
+  const n = words(answer);
+  const compare = `<div class="pr-compare ${answer ? '' : 'single'} ${compareMode === 'ref' ? 'mode-ref' : ''}">
+      <div class="pr-compare-head">
+        <div class="section-label">${answer ? 'Сравнение с эталоном' : 'Эталонный ответ'}</div><span class="spacer"></span>
+        ${answer ? `<div class="seg"><button data-view="side" class="${compareMode === 'side' ? 'on' : ''}">Рядом</button><button data-view="ref" class="${compareMode === 'ref' ? 'on' : ''}">Только эталон</button></div>` : ''}
+      </div>
+      <div class="pr-cols">
+        ${answer ? `<div class="pr-col pr-mine"><div class="pr-col-head">Твой ответ<span class="faint num">${esc(plural(n, 'слово', 'слова', 'слов'))} · ${fmtDuration(r.ms)}</span></div>
+          <div class="yours pr-text" data-hl-answer>${esc(answer)}</div></div>` : ''}
+        <div class="pr-col"><div class="pr-col-head">Эталон</div><div class="reference pr-text" data-hl-ref>${md(q.a)}</div></div>
+      </div>
+      <div class="pr-legend">
+        <span><mark class="hl-ok">слово</mark> понятие есть в ответе</span>
+        <span><mark class="hl-miss">слово</mark> понятие упущено</span>
+        ${answer ? '<span><mark class="hl-hit">слово</mark> совпадает с эталоном</span>' : ''}
+      </div>
+    </div>`;
+
+  root.innerHTML = `<div class="page page-narrow pr">${header()}
+    ${questionCard(q, true)}</div>
+    <section class="panel pr-result" tabindex="-1" aria-live="polite">
+      <div class="pr-verdict ${v.tone}">
+        <div class="ring-wrap pr-score">${ring(result.score, 76, 7, v.tone)}<b data-score class="num">${result.score}</b></div>
+        <div class="pr-verdict-text"><h3>${title}</h3>${summary ? `<p>${esc(summary)}</p>` : ''}</div>
+        ${engine}
+      </div>
+      <div class="pr-body">
+        ${note}
+        ${conceptsHtml}
+        ${mistakes.length ? `<div><div class="section-label">Ошибки и неточности</div><ul class="ai-list pr-mistakes">${mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+        ${compare}
+      </div>
+      <div class="pr-actions">
+        ${result.score < STRONG && answer && !result.overridden ? `<button class="btn ghost" data-act="override" title="Если анализ ошибся, а ответ был правильным">${icon('check', 14)}Мой ответ верный</button>` : ''}
+        <span class="spacer"></span>
+        <button class="btn primary" data-act="next">${last ? 'К итогам' : 'Следующий вопрос'} ${icon('arrowRight', 14)}<kbd>Enter</kbd></button>
+      </div>
+    </section></div>`;
+
+  // Key concepts are highlighted in the reference by the offline matcher (works for both engines).
+  const off = gradeOffline(q, answer);
+  const okStems = stemList(result.overridden ? [...off.covered, ...off.missing] : off.covered);
+  const missStems = result.overridden ? [] : stemList(off.missing).filter(x => !okStems.includes(x));
+  highlight(root.querySelector('[data-hl-ref]'), [{ stems: okStems, cls: 'hl-ok' }, { stems: missStems, cls: 'hl-miss' }]);
+  if (answer) {
+    const refStems = stemList([q.a.replace(/```[\s\S]*?```/g, ' ')]).filter(x => x.length >= 4);
+    const qStems = stemList([q.q]);
+    highlight(root.querySelector('[data-hl-answer]'), [
+      { stems: okStems, cls: 'hl-ok' },
+      { stems: refStems.filter(x => !qStems.some(y => stemMatch(x, y))), cls: 'hl-hit' },
+    ]);
+  }
+
+  // Focus the panel (not a button) so Enter goes to our handler with its double-press guard.
+  root.querySelector('.pr-result')?.focus({ preventScroll: true });
+  if (r.fresh) { r.fresh = false; root.scrollTop = 0; animateScore(root, result.score); }
+}
+
+// ---------- summary ----------
+
 function renderSummary(root) {
-  const rs = session.results;
+  const s = session;
+  const rs = s.results;
   const avg = Math.round(rs.reduce((a, r) => a + r.result.score, 0) / rs.length);
   const v = verdictFor(avg);
-  const strong = rs.filter(r => r.result.score >= 75).length;
+  const by = t => rs.filter(r => toneOf(r.result.score) === t).length;
+  const weak = rs.filter(r => r.result.score < STRONG).length;
   const total = rs.reduce((a, r) => a + r.ms, 0);
-  root.innerHTML = `<div class="page page-narrow">
-    <div class="panel hero">
-      <div class="ring-wrap">${ring(avg, 84, 7, v.tone)}<b>${avg}</b></div>
-      <div style="flex:1"><h3>${avg >= 75 ? 'Отличная сессия' : avg >= 45 ? 'Хороший прогресс' : 'Есть над чем поработать'}</h3>
-        <p>${plural(rs.length, 'вопрос', 'вопроса', 'вопросов')} · сильных ответов ${strong} · время ${fmtDuration(total)}</p></div>
+  const early = rs.length < s.ids.length;
+  const headline = avg >= STRONG ? 'Отличная сессия' : avg >= 45 ? 'Хороший прогресс' : 'Есть над чем поработать';
+
+  const items = rs.map((r, k) => {
+    const q = bank.byId.get(r.id), t = toneOf(r.result.score);
+    const missing = r.result.missing || [];
+    return `<details class="pr-item ${t}">
+      <summary><span class="pr-badge ${t} num">${r.result.score}</span>
+        <span class="pr-item-q">${md(q.q)}</span>
+        ${levelTag(q.l)}<span class="faint num pr-item-time">${fmtDuration(r.ms)}</span>${icon('chevron', 14)}</summary>
+      <div class="pr-item-body">
+        ${r.result.overridden ? '<div class="faint">Засчитано вручную</div>' : ''}
+        ${missing.length && !r.result.overridden ? `<div><div class="section-label">Не хватало</div>${conceptList(missing, 'miss', 'x')}</div>` : ''}
+        ${r.answer ? `<div><div class="section-label">Твой ответ</div><div class="yours pr-text">${esc(r.answer)}</div></div>` : '<div class="faint">Ответ не дан</div>'}
+        <div><div class="section-label">Эталон</div><div class="reference pr-text">${md(q.a)}</div></div>
+      </div>
+    </details>`;
+  }).join('');
+
+  const canRepeat = !s.config.single && !s.config.retry && s.config.size;
+
+  root.innerHTML = `<div class="page page-narrow pr">
+    <div class="panel hero pr-hero">
+      <div class="ring-wrap pr-score">${ring(avg, 92, 8, v.tone)}<b data-score class="num">${avg}</b></div>
+      <div style="flex:1;min-width:0">
+        <h3>${headline}</h3>
+        <p>${early ? `Завершено досрочно · отвечено ${rs.length} из ${s.ids.length}` : plural(rs.length, 'вопрос', 'вопроса', 'вопросов')} · время ${fmtDuration(total)} · в среднем ${fmtDuration(total / rs.length)} на вопрос</p>
+        <div class="pr-tally">
+          <span class="ok"><b class="num">${by('ok')}</b> сильных</span>
+          <span class="warn"><b class="num">${by('warn')}</b> частично</span>
+          <span class="err"><b class="num">${by('err')}</b> слабых</span>
+        </div>
+      </div>
     </div>
-    <h2>Разбор</h2>
-    <div class="panel"><table><tr><th>Вопрос</th><th>Уровень</th><th class="n">Балл</th><th style="width:140px"></th></tr>
-      ${rs.map(r => {
-        const q = bank.byId.get(r.id), t = verdictFor(r.result.score).tone;
-        return `<tr><td>${md(q.q)}</td><td>${levelTag(q.l)}</td><td class="n">${r.result.score}</td><td>${bar(r.result.score, t)}</td></tr>`;
-      }).join('')}</table></div>
-    <div class="row" style="margin-top:16px">
+    <div class="pr-section"><span>Разбор ответов</span><span class="faint">нажми на вопрос, чтобы раскрыть</span></div>
+    <div class="panel pr-items">${items}</div>
+    <div class="pr-actions bottom">
       <span class="spacer"></span>
-      ${strong < rs.length ? `<button class="btn" data-act="retry">${icon('review', 14)}Повторить слабые (${rs.length - strong})</button>` : ''}
-      <button class="btn primary" data-act="again">${icon('play', 14)}Новая тренировка</button>
+      ${weak ? `<button class="btn" data-act="retry">${icon('review', 14)}Повторить слабые (${weak})</button>` : ''}
+      ${canRepeat ? `<button class="btn" data-act="same">${icon('play', 14)}Ещё раз так же</button>` : ''}
+      <button class="btn primary" data-act="again">Новая тренировка ${icon('arrowRight', 14)}</button>
     </div></div>`;
+
+  if (!s.summaryShown) { s.summaryShown = true; animateScore(root, avg); }
 }

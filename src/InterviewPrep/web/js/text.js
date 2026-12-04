@@ -21,6 +21,7 @@ const RU_ENDINGS = [
 const EN_ENDINGS = ['ations', 'ation', 'ings', 'ing', 'ies', 'ied', 'ers', 'er', 'ed', 'es', 's'];
 
 const CYR = /[а-я]/;
+const VOWEL = /[аеиоуыэюяь]/;
 
 export function normalize(s) {
   return String(s).toLowerCase().replace(/ё/g, 'е');
@@ -69,8 +70,20 @@ export function stemMatch(a, b) {
   if (a === b) return true;
   const min = Math.min(a.length, b.length);
   if (min >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
-  if (min >= 6 && lev1(a, b)) return true;
+  // typo tolerance needs the same first letter: «синхронн» / «асинхронн» are antonyms, not a typo
+  if (min >= 6 && a[0] === b[0] && lev1(a, b)) return true;
   // one typo inside a longer common prefix: «исключени» / «исклюение»
   if (min >= 7 && lev1(a.slice(0, min), b.slice(0, min))) return true;
+  // same Russian root, different part of speech: «завершени» / «завершила», «сохранени» / «сохраняет».
+  // Both tails after a common root of 6+ letters must be short and start with a vowel (an inflection or
+  // suffix like -ени/-ила/-ять), so «конструктор» / «конструкц» or «производительн» / «производн» stay apart.
+  if (min >= 6 && CYR.test(a)) {
+    let p = 0;
+    while (p < min && a[p] === b[p]) p++;
+    if (p >= 6) {
+      const ta = a.slice(p), tb = b.slice(p);
+      if (ta.length <= 3 && tb.length <= 3 && (!ta || VOWEL.test(ta[0])) && (!tb || VOWEL.test(tb[0]))) return true;
+    }
+  }
   return false;
 }

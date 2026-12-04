@@ -9,14 +9,20 @@
 
 import { normalize, stem, stems, stemMatch, tokenize, isStop } from './text.js';
 
-const GIVE_UP = /^(не\s*знаю|хз|не\s*помню|пас|без\s*понятия|\?+|-+|idk)$/i;
+const GIVE_UP = /^(?:(?:я\s+)?(?:не\s*знаю|не\s*помню|забыл[аи]?|не\s*уверен[а]?)(?:\s*,?\s*(?:честно|точно|если\s+честно))?|хз|пас|без\s*понятия|понятия\s+не\s+имею|i\s+do\s*n.?t\s+know|dunno|no\s+idea|idk|\?+|-+)$/i;
+
+/** «не знаю», «хз», «?», «I don't know» and similar: the user gave up rather than answered. */
+export const isGiveUp = text => {
+  const t = String(text ?? '').trim().toLowerCase().replace(/ё/g, 'е').replace(/[\s.!…)(]+$/u, '').trim();
+  return !t || GIVE_UP.test(t);
+};
 
 export const VERDICTS = [
   { min: 75, id: 'strong', title: 'Сильный ответ', tone: 'ok' },
   { min: 45, id: 'partial', title: 'Частично верно', tone: 'warn' },
   { min: 0, id: 'weak', title: 'Нужно подтянуть', tone: 'err' },
 ];
-export const verdictFor = score => VERDICTS.find(v => score >= v.min);
+export const verdictFor = score => VERDICTS.find(v => score >= v.min) ?? VERDICTS.at(-1); // NaN / undefined → weak
 
 function hasStem(pool, s) {
   for (const p of pool) if (stemMatch(p, s)) return true;
@@ -58,25 +64,52 @@ function matchConcept(concept, answerStems, answerTokens) {
 }
 
 /** Fallback when a question has no explicit keys: the most specific words of the reference answer. */
-function deriveConcepts(reference) {
+function deriveConcepts(reference = '') {
   const code = [...reference.matchAll(/`([^`\n]+)`/g)].map(m => m[1]);
   const words = tokenize(reference).filter(w => !isStop(w) && w.length > 5);
   const uniq = [...new Set([...code, ...words])];
   return uniq.slice(0, 6);
 }
 
-export function gradeOffline(question, answerText) {
-  const answer = String(answerText || '').trim();
-  const concepts = question.k?.length ? question.k : deriveConcepts(question.a);
+const CODE = /```|[{};=]|=>|\w\(.*\)|\b(?:def|function|return|class|func|fn|var|let|const|select|from)\b/i;
+// Russian verb forms: «работает», «выполняется», «запомнил», «хранить»… Used only to recognise a sentence.
+const RU_VERB = /(ает|яет|ует|еет|ит|ют|ят|ится|ется|ются|ятся|атся|ать|ять|ить|еть|ил|ила|ило|или|ал|ала|али|ял|яла|ешь|ишь)$/;
 
-  if (!answer || GIVE_UP.test(answer)) {
+/** Share of function words («и», «в», «the», «is»…) in a text: ~0 for a bare list of terms, 0.2+ for sentences. */
+function stopShare(text) {
+  const words = tokenize(text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' '));
+  return { words, share: words.length ? words.filter(isStop).length / words.length : 0 };
+}
+
+/**
+ * A bare list of key terms («tls ssl шифр сертификат 443») explains nothing. It is capped at «partial» —
+ * but only when the reference itself is prose (enumeration questions like «назовите принципы ООП» are
+ * legitimately answered with a list) and the answer has no code and no verb at all.
+ */
+function isKeywordList(answer, reference) {
+  if (CODE.test(answer)) return false;
+  const a = stopShare(answer);
+  if (a.words.length < 5 || a.share >= 0.08) return false;
+  if (a.words.some(w => w.length > 4 && RU_VERB.test(w))) return false;
+  return stopShare(reference).share >= 0.15;
+}
+
+export function gradeOffline(question, answerText) {
+  const answer = String(answerText ?? '').trim();
+  const reference = String(question?.a ?? '');
+  question = { ...question, a: reference, q: String(question?.q ?? '') };
+  const concepts = question.k?.length ? question.k : deriveConcepts(reference);
+
+  if (isGiveUp(answer)) {
     return result(0, [], concepts.map(c => conceptLabel(c, question.a)), 'Ответ не дан — изучи эталон и попробуй ещё раз позже.');
   }
 
   const questionStems = new Set(stems(question.q));
+  // «байт-код», «call-stack»: also try the hyphenated word written together («байткод»)
+  const joined = (answer.match(/[0-9a-zа-яё]+(?:-[0-9a-zа-яё]+)+/gi) || []).map(w => w.replace(/-/g, '')).join(' ');
   const answerList = stems(answer);
-  const answerStems = new Set(answerList);
-  const answerTokens = new Set(tokenize(answer));
+  const answerStems = new Set([...answerList, ...stems(joined)]);
+  const answerTokens = new Set([...tokenize(answer), ...tokenize(joined)]);
   const ownWords = answerList.filter(s => !hasStem(questionStems, s));
 
   const covered = [], missing = [];
@@ -93,6 +126,10 @@ export function gradeOffline(question, answerText) {
   if (ownWords.length < 4) { raw *= 0.35; notes.push('Ответ слишком короткий — на собеседовании нужно раскрыть мысль.'); }
   else if (ownWords.length < 8 && coverage < 1) { raw *= 0.8; notes.push('Попробуй ответить развёрнутее: определение, как работает, пример.'); }
   if (ownWords.length >= 4 && coverage === 0) notes.push('Ключевые понятия не прозвучали. Сравни свой ответ с эталоном.');
+  if (raw > 0.55 && isKeywordList(answer, reference)) {
+    raw = 0.55;
+    notes.push('Похоже на перечень терминов — объясни своими словами, как это работает и зачем.');
+  }
 
   const score = Math.max(0, Math.min(100, Math.round(raw * 100)));
   if (!notes.length) {

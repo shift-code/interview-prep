@@ -21,9 +21,9 @@ public sealed class SecretStore(string directory)
             var plain = ProtectedData.Unprotect(File.ReadAllBytes(_path), Entropy, DataProtectionScope.CurrentUser);
             return Encoding.UTF8.GetString(plain);
         }
-        catch (CryptographicException)
+        catch (Exception e) when (e is CryptographicException or IOException or UnauthorizedAccessException)
         {
-            return null; // copied from another account/machine: treat as absent
+            return null; // copied from another account/machine, or unreadable: treat as absent
         }
     }
 
@@ -36,6 +36,9 @@ public sealed class SecretStore(string directory)
         }
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         var cipher = ProtectedData.Protect(Encoding.UTF8.GetBytes(key.Trim()), Entropy, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(_path, cipher);
+        // Write to a temp file first so a crash mid-write never leaves a corrupt key behind.
+        var tmp = _path + ".tmp";
+        File.WriteAllBytes(tmp, cipher);
+        File.Move(tmp, _path, overwrite: true);
     }
 }
