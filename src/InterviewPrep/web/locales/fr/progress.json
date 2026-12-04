@@ -1,0 +1,113 @@
+{
+  "title": "Progression",
+  "subtitle": "« Maîtrisée » signifie qu’une question a reçu plusieurs bonnes réponses d’affilée et passe en révision espacée.",
+  "when": {
+    "today": "Aujourd’hui, {time}",
+    "yesterday": "Hier, {time}",
+    "dateTime": "{date}, {time}"
+  },
+  "empty": {
+    "title": "Ta progression s’affichera ici",
+    "text": "Après ton premier entraînement, tu verras l’évolution des notes, la précision par catégorie et ton calendrier de révision.",
+    "waiting": {
+      "one": "{n} question t’attend.",
+      "other": "{n} questions t’attendent."
+    },
+    "start": "Commencer l’entraînement"
+  },
+  "kpi": {
+    "masteredSub": "{mastered} sur {total}",
+    "started": "Commencées",
+    "attempts": {
+      "one": "{n} tentative au total",
+      "other": "{n} tentatives au total"
+    },
+    "avg": "Note moyenne",
+    "avgNone": "pas encore d’entraînement écrit",
+    "best": "meilleure séance — {n}",
+    "sessions": "Séances",
+    "activeDays": {
+      "one": "{n} jour actif",
+      "other": "{n} jours actifs"
+    }
+  },
+  "chart": {
+    "title": "Évolution des notes",
+    "aria": "Note moyenne par séance",
+    "sessions": {
+      "one": "{n} séance",
+      "other": "{n} séances"
+    },
+    "lastSessions": {
+      "one": "Dernière séance",
+      "other": "{n} dernières séances"
+    },
+    "keyScore": "note de la séance",
+    "keyAvg": "moyenne sur 5 séances",
+    "noteOne": "La courbe de tendance apparaîtra après ta prochaine séance.",
+    "empty": "Pas encore d’entraînement écrit — les cartes de révision ne comptent pas dans la note.",
+    "dot": {
+      "one": "{when} : {score} · {n} question",
+      "other": "{when} : {score} · {n} questions"
+    }
+  },
+  "status": {
+    "title": "Statut des questions"
+  },
+  "forecast": {
+    "title": "Révisions de la semaine",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "col": {
+      "one": "{label} : {n} question",
+      "other": "{label} : {n} questions"
+    },
+    "total": {
+      "one": "{n} question dans les 7 prochains jours",
+      "other": "{n} questions dans les 7 prochains jours"
+    },
+    "none": "Aucune révision prévue cette semaine"
+  },
+  "acc": {
+    "title": "Précision par catégorie",
+    "answers": {
+      "one": "{n} réponse",
+      "other": "{n} réponses"
+    },
+    "drill": "S’entraîner sur les questions fragiles et instables",
+    "allMastered": "Toutes les questions traitées sont maîtrisées",
+    "empty": "Pas encore de réponses écrites"
+  },
+  "table": {
+    "total": "Total",
+    "started": "Commencées",
+    "avg": "Note moy.",
+    "avgTitle": "Moyenne des dernières notes sur les questions traitées par écrit",
+    "progress": "Progression"
+  },
+  "byLevel": {
+    "title": "Par niveau",
+    "first": "Niveau",
+    "drill": "S’entraîner au niveau {level}"
+  },
+  "byCat": {
+    "title": "Par catégorie",
+    "first": "Catégorie",
+    "drill": "Entraînement : {name}"
+  },
+  "history": {
+    "title": "Historique des entraînements",
+    "date": "Date",
+    "cats": "Catégories",
+    "levels": "Niveaux",
+    "size": "Questions",
+    "score": "Note",
+    "engine": "Évaluée par",
+    "allCats": "Toutes les catégories",
+    "andMore": "{names} et {n} de plus",
+    "allLevels": "Tous",
+    "offline": "Hors ligne",
+    "more": "Afficher plus",
+    "empty": "Aucune séance d’entraînement pour l’instant"
+  }
+}

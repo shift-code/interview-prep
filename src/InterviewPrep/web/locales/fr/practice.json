@@ -1,0 +1,173 @@
+{
+  "setup": {
+    "title": "Entraînement",
+    "lead": "Réponds avec tes propres mots, comme lors d’un vrai entretien, puis compare avec la référence.",
+    "quickStart": "Démarrage rapide",
+    "quickStartHint": "utilise les thèmes et niveaux sélectionnés ci-dessous",
+    "custom": "Séance personnalisée",
+    "directions": "Thèmes",
+    "directionsSelected": "{n} sélectionnés",
+    "directionsAllLabel": "tous",
+    "allDirections": "Tous les thèmes",
+    "levels": "Niveau et expérience",
+    "size": "Questions par séance",
+    "order": "Ordre",
+    "start": "Commencer",
+    "noteCount": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "noteRest": "sur {pool} disponibles · {fresh} nouvelles",
+    "noteEmpty": "Aucune question pour les thèmes et niveaux sélectionnés",
+    "noteNoNew": "Plus de nouvelles questions — choisis un autre ordre"
+  },
+  "order": {
+    "weak": "Les plus faibles d’abord",
+    "new": "Nouvelles uniquement",
+    "random": "Aléatoire"
+  },
+  "preset": {
+    "warmup": {
+      "title": "Échauffement rapide",
+      "sub": {
+        "one": "{n} question, les plus faibles d’abord",
+        "other": "{n} questions, les plus faibles d’abord"
+      }
+    },
+    "fresh": {
+      "title": "Nouvelles questions",
+      "sub": {
+        "one": "{n} jamais traitée",
+        "other": "{n} jamais traitées"
+      }
+    },
+    "mistakes": {
+      "title": "Corriger tes erreurs",
+      "sub": "Uniquement les fragiles et les incertaines"
+    },
+    "marathon": {
+      "title": "Marathon",
+      "sub": {
+        "one": "{n} question, mélangée",
+        "other": "{n} questions, mélangées"
+      }
+    },
+    "count": "{n} sur {total}",
+    "none": "aucune question"
+  },
+  "engine": {
+    "claude": "Évaluation par : Claude",
+    "claudeModel": "Évaluation par : Claude · {model}",
+    "offline": "Évaluation par : analyse hors ligne",
+    "offlineTitle": "Ta réponse est comparée aux notions clés de la référence"
+  },
+  "header": {
+    "position": "Question <b>{cur}</b> sur {total}",
+    "single": "Question unique",
+    "retry": "Revoir les fragiles",
+    "timerTitle": "Temps passé sur cette question",
+    "finish": "Terminer",
+    "finishTitleSummary": "Terminer et afficher le bilan",
+    "finishTitleSetup": "Retour à la configuration",
+    "confirmLabel": "Confirmation",
+    "confirmDraft": "Ton brouillon de réponse ne sera pas évalué.",
+    "confirmDraftSaved": "Ton brouillon de réponse ne sera pas évalué. Les réponses déjà données sont enregistrées.",
+    "keep": "Continuer",
+    "confirmFinish": "Terminer"
+  },
+  "card": {
+    "statusNew": "Nouvelle",
+    "statusWeak": "Point faible",
+    "statusMastered": "Maîtrisée",
+    "statusLearning": "En cours",
+    "bestTitle": "Meilleure note",
+    "best": "record {n}"
+  },
+  "answer": {
+    "label": "Ta réponse",
+    "placeholder": "Ta réponse… Explique avec tes propres mots : ce que c’est, comment ça marche, quand l’utiliser.",
+    "words": {
+      "one": "{n} mot",
+      "other": "{n} mots"
+    },
+    "hintEmpty": "Structure : ce que c’est → comment ça marche → quand l’utiliser, un exemple",
+    "hintShort": "Un peu court — ajoute le fonctionnement et le pourquoi",
+    "hintOk": "Une bonne longueur pour une réponse orale",
+    "hintLong": "Détaillé — vérifie que l’essentiel vient en premier",
+    "giveUp": "Je ne sais pas",
+    "giveUpTitle": "Afficher la référence sans évaluation",
+    "submit": "Vérifier",
+    "tooShort": "Écris au moins quelques phrases ou clique sur « Je ne sais pas »"
+  },
+  "checking": {
+    "claude": "Claude analyse ta réponse…",
+    "offline": "Analyse de ta réponse…",
+    "seconds": "{n} s",
+    "skip": "Ne pas attendre — analyse hors ligne"
+  },
+  "result": {
+    "checkedClaude": "Évaluée par Claude",
+    "checkedOffline": "Analyse hors ligne",
+    "overridden": "Marquée comme correcte manuellement",
+    "noAnswer": "Aucune réponse",
+    "overriddenSummary": "Tu as marqué cette réponse comme correcte — la question reviendra en révision plus tard.",
+    "noteFallback": "Claude est indisponible : {reason}. Ta réponse a été notée par l’analyse hors ligne des notions clés — la note peut être plus approximative.",
+    "noteSkipped": "L’évaluation par Claude a été interrompue — l’analyse hors ligne des notions clés a été utilisée à la place.",
+    "noteOffline": "L’analyse hors ligne cherche les notions clés de la référence. Si tu as dit la même chose avec d’autres mots, clique sur « Ma réponse est correcte ».",
+    "covered": "Couvert",
+    "coveredAi": "Ce qui est correct",
+    "coveredNone": "Aucune notion clé n’a été mentionnée",
+    "missing": "Manquant",
+    "missingNone": "Tous les points principaux sont couverts",
+    "mistakes": "Erreurs et imprécisions",
+    "compare": "Comparaison avec la référence",
+    "reference": "Réponse de référence",
+    "viewSide": "Côte à côte",
+    "viewRef": "Référence seule",
+    "yourAnswer": "Ta réponse",
+    "referenceShort": "Référence",
+    "wordsTime": "{words} · {time}",
+    "legendWord": "mot",
+    "legendOk": "notion présente dans ta réponse",
+    "legendMiss": "notion absente",
+    "legendHit": "correspond à la référence",
+    "override": "Ma réponse est correcte",
+    "overrideTitle": "Si l’analyse s’est trompée et que ta réponse était juste",
+    "overrideToast": "Réponse marquée comme correcte",
+    "toSummary": "Voir le bilan",
+    "next": "Question suivante"
+  },
+  "summary": {
+    "headlineStrong": "Excellente séance",
+    "headlineGood": "De bons progrès",
+    "headlineWeak": "Des points à améliorer",
+    "lineFull": {
+      "one": "{n} question · durée {total} · {avg} par question en moyenne",
+      "other": "{n} questions · durée {total} · {avg} par question en moyenne"
+    },
+    "lineEarly": "Terminée plus tôt · {done} réponses sur {all} · durée {total} · {avg} par question en moyenne",
+    "tallyStrong": {
+      "one": "<b>{n}</b> solide",
+      "other": "<b>{n}</b> solides"
+    },
+    "tallyPartial": {
+      "one": "<b>{n}</b> partielle",
+      "other": "<b>{n}</b> partielles"
+    },
+    "tallyWeak": {
+      "one": "<b>{n}</b> faible",
+      "other": "<b>{n}</b> faibles"
+    },
+    "review": "Revue des réponses",
+    "reviewHint": "clique sur une question pour la déplier",
+    "wasMissing": "Manquait",
+    "retry": "Refaire les faibles ({n})",
+    "same": "Recommencer",
+    "again": "Nouvel entraînement"
+  },
+  "toast": {
+    "notFound": "Question introuvable",
+    "noQuestions": "Aucune question ne correspond aux filtres sélectionnés",
+    "needLevel": "Au moins un niveau est requis"
+  }
+}

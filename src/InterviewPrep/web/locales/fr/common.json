@@ -1,0 +1,103 @@
+{
+  "app": {
+    "tagline": "préparation aux entretiens",
+    "loading": "Chargement des questions…",
+    "skip": "Aller au contenu",
+    "navLabel": "Navigation",
+    "title": "{page} — Interview Prep",
+    "loadFailed": "Impossible de charger les questions : {message}"
+  },
+  "nav": {
+    "overview": "Vue d’ensemble",
+    "practice": "Entraînement",
+    "review": "Révision",
+    "library": "Questions",
+    "progress": "Progression",
+    "settings": "Paramètres",
+    "groupLearn": "Apprentissage",
+    "groupBase": "Base de connaissances",
+    "dueTitle": "À réviser"
+  },
+  "side": {
+    "streak": {
+      "one": "Série : {n} jour",
+      "other": "Série : {n} jours"
+    },
+    "streakStart": "Lance une série aujourd’hui",
+    "activity": "Activité des 7 derniers jours",
+    "themeLight": "Thème clair",
+    "themeDark": "Thème sombre",
+    "themeToLight": "Passer au thème clair",
+    "themeToDark": "Passer au thème sombre"
+  },
+  "count": {
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "days": {
+      "one": "{n} jour",
+      "other": "{n} jours"
+    },
+    "answers": {
+      "one": "{n} réponse",
+      "other": "{n} réponses"
+    },
+    "minutes": {
+      "one": "{n} minute",
+      "other": "{n} minutes"
+    }
+  },
+  "level": {
+    "0": {
+      "name": "Stagiaire",
+      "exp": "sans expérience, stage"
+    },
+    "1": {
+      "name": "Junior",
+      "exp": "jusqu’à 1 an"
+    },
+    "2": {
+      "name": "Confirmé",
+      "exp": "1 à 3 ans"
+    },
+    "3": {
+      "name": "Senior",
+      "exp": "plus de 3 ans"
+    }
+  },
+  "err": {
+    "badQuestionFile": "Le fichier de questions est endommagé : {id}",
+    "badIndex": "Liste de catégories non valide (index.json)",
+    "storageUnavailable": "Le stockage est indisponible",
+    "importCorrupt": "Le fichier est endommagé ou n’est pas au format JSON",
+    "importUnsupported": "Format de fichier non pris en charge",
+    "importSaveFailed": "Impossible d’enregistrer la progression importée : stockage indisponible ou plein"
+  },
+  "host": {
+    "hostOnly": "Disponible uniquement dans l’application de bureau",
+    "timeout": "L’application n’a pas répondu à temps. Réessaie.",
+    "cancelled": "Requête annulée",
+    "invalidRequest": "Requête non valide",
+    "emptyAnswer": "La réponse est vide — rien à évaluer",
+    "answerTooLong": "La réponse est trop longue (plus de {max} caractères)",
+    "noKey": "Aucune clé API définie. Ajoutes-en une dans les paramètres.",
+    "invalidKey": "Clé API non valide",
+    "forbidden": "Cette clé n’a pas accès au modèle",
+    "modelUnavailable": "Le modèle {model} n’est pas disponible avec cette clé",
+    "noCredit": "Solde insuffisant sur le compte Anthropic",
+    "rateLimit": "Limite de requêtes dépassée, réessaie dans une minute",
+    "overloaded": "Claude est surchargé en ce moment, réessaie dans un instant",
+    "serviceUnavailable": "Le service Anthropic est temporairement indisponible, réessaie plus tard",
+    "apiError": "Erreur d’API : {detail}",
+    "network": "Impossible de joindre le serveur Anthropic. Vérifie ta connexion Internet ou ton proxy.",
+    "refusal": "Claude a refusé d’évaluer cette réponse",
+    "truncated": "La réponse du modèle a été coupée, réessaie",
+    "badFormat": "Claude a renvoyé une réponse dans un format inattendu, réessaie",
+    "badKeyFormat": "La clé contient des caractères non valides. Copie-la de nouveau depuis la console Anthropic.",
+    "keySaveFailed": "Impossible d’enregistrer la clé sur le disque : {detail}",
+    "internal": "Erreur interne de l’application : {detail}",
+    "unknownCommand": "Commande inconnue : {type}",
+    "unknown": "Erreur inconnue"
+  }
+}

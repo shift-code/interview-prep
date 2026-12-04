@@ -1,0 +1,61 @@
+{
+  "title": "Questions",
+  "subtitle": "Toute la base avec les réponses modèles. Recherche dans les questions et les réponses.",
+  "search": {
+    "placeholder": "Rechercher dans les questions et les réponses",
+    "label": "Rechercher dans les questions et les réponses"
+  },
+  "filter": {
+    "category": "Thème",
+    "allCategories": "Tous les thèmes",
+    "status": "Statut",
+    "level": "Niveau",
+    "reset": "Réinitialiser les filtres"
+  },
+  "status": {
+    "all": "Tous les statuts",
+    "new": "Nouvelles",
+    "learning": "En cours",
+    "weak": "Fragiles",
+    "mastered": "Maîtrisées",
+    "fav": "Favoris"
+  },
+  "state": {
+    "new": "Nouvelle",
+    "learning": "En cours",
+    "weak": "Fragile",
+    "mastered": "Maîtrisée"
+  },
+  "total": {
+    "all": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "of": {
+      "one": "{n} question sur {total}",
+      "other": "{n} questions sur {total}"
+    }
+  },
+  "fav": {
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris"
+  },
+  "answer": {
+    "region": "Réponse modèle",
+    "practice": "Répondre par écrit"
+  },
+  "empty": {
+    "favTitle": "Aucun favori pour l’instant",
+    "favText": "Ajoute des questions en favori pour composer ta propre série de révision.",
+    "noQuery": "Aucun résultat pour « {query} »",
+    "noFilters": "Aucune question ne correspond aux filtres sélectionnés",
+    "hint": "Vérifie l’orthographe ou essaie un synonyme.",
+    "hintFilters": "Vérifie l’orthographe, essaie un synonyme ou réinitialise les filtres.",
+    "clearSearch": "Effacer la recherche"
+  },
+  "partial": "Les mots de ta requête n’apparaissent pas tous ensemble, ces questions n’en contiennent donc qu’une partie.",
+  "more": {
+    "show": "Afficher {n} de plus",
+    "left": "sur {n}"
+  }
+}

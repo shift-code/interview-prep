@@ -1,0 +1,165 @@
+{
+  "title": "Paramètres",
+  "subtitle": "Apparence, langue, évaluation des réponses et tes données.",
+  "theme": {
+    "title": "Thème",
+    "desc": "L’apparence de l’interface. « Système » suit le thème de ton système d’exploitation.",
+    "label": "Thème",
+    "system": "Système",
+    "dark": "Sombre",
+    "light": "Clair"
+  },
+  "lang": {
+    "title": "Langue",
+    "desc": "La langue de l’interface et celle des questions se choisissent séparément.",
+    "uiLabel": "Langue de l’interface",
+    "uiAuto": "Système",
+    "contentLabel": "Langue des questions",
+    "contentAuto": "Comme l’interface",
+    "hint": "Les retours de Claude sont rédigés dans la langue de l’interface. Pour les questions, « {auto} » choisit la base de questions qui correspond à la langue de l’interface. L’application se recharge après ton choix ; ta progression ne dépend pas de la langue."
+  },
+  "engine": {
+    "title": "Évaluation des réponses",
+    "desc": "Comment les réponses écrites sont analysées pendant l’entraînement.",
+    "label": "Méthode d’évaluation",
+    "autoTitle": "Claude, quand il est connecté",
+    "autoDesc": "Retour approfondi : ce qui est juste, ce qui manque, les erreurs. Nécessite une clé API Anthropic ; les requêtes sont facturées au tarif de l’API. En cas de panne réseau, l’analyse hors ligne prend le relais automatiquement.",
+    "offlineTitle": "Analyse hors ligne uniquement",
+    "offlineDesc": "Instantanée et gratuite, sans Internet. Compare ta réponse avec les notions clés de la réponse modèle."
+  },
+  "ai": {
+    "browserTitle": "Indisponible dans le navigateur",
+    "browserText": "L’évaluation par Claude ne fonctionne que dans l’application de bureau : la clé est stockée et utilisée par la partie native de l’application. Ici, les réponses sont évaluées par l’analyse hors ligne.",
+    "checking": "Vérification de la connexion…",
+    "connectedEnv": "Clé connectée · modèle <b>{model}</b> · depuis la variable d’environnement ANTHROPIC_API_KEY",
+    "connectedSaved": "Clé connectée · modèle <b>{model}</b> · enregistrée dans l’application",
+    "notSet": "Aucune clé définie",
+    "noKeyNote": "Tant qu’aucune clé n’est définie, les réponses sont évaluées par l’analyse hors ligne.",
+    "offlineNote": "Une clé est enregistrée mais n’est pas utilisée : l’analyse hors ligne est sélectionnée.",
+    "test": "Tester la connexion",
+    "testing": "Test en cours…",
+    "testOk": "Claude est joignable · {time}",
+    "testFail": "Impossible de joindre Claude : {error}"
+  },
+  "key": {
+    "label": "Clé API Anthropic",
+    "labelReplace": "Remplacer la clé",
+    "placeholder": "sk-ant-…",
+    "show": "Afficher la clé",
+    "hide": "Masquer la clé",
+    "save": "Enregistrer",
+    "remove": "Supprimer la clé",
+    "removeAsk": "Supprimer la clé ?",
+    "removeConfirm": "Supprimer",
+    "cancel": "Annuler",
+    "helpDpapi": "La clé est vérifiée avant d’être enregistrée, puis stockée uniquement sur cet ordinateur, chiffrée avec Windows DPAPI. Elle n’est jamais renvoyée à l’interface. Obtiens une clé sur console.anthropic.com → API Keys.",
+    "helpFile": "La clé est vérifiée avant d’être enregistrée, puis stockée uniquement sur cet ordinateur, dans un fichier que seul ton compte utilisateur peut lire. Le fichier n’est pas chiffré avec le trousseau du système. La clé n’est jamais renvoyée à l’interface. Obtiens une clé sur console.anthropic.com → API Keys.",
+    "helpGeneric": "La clé est vérifiée avant d’être enregistrée, puis stockée uniquement sur cet ordinateur. Elle n’est jamais renvoyée à l’interface. Obtiens une clé sur console.anthropic.com → API Keys.",
+    "empty": "Colle la clé dans le champ ci-dessus.",
+    "spaces": "La clé ne doit contenir ni espaces ni sauts de ligne.",
+    "prefix": "Cela ne ressemble pas à une clé Anthropic : elle commence par « sk-ant- ».",
+    "checking": "Vérification de la clé…",
+    "saved": "La clé a été vérifiée et enregistrée.",
+    "savedEngineOn": "La clé a été vérifiée et enregistrée. L’évaluation par Claude est maintenant activée.",
+    "saveFailed": "La clé n’a pas été enregistrée : {error}",
+    "removing": "Suppression…",
+    "removedEnv": "La clé enregistrée a été supprimée. La clé de la variable d’environnement est utilisée.",
+    "removed": "La clé a été supprimée. Les réponses sont évaluées par l’analyse hors ligne.",
+    "removeFailed": "Impossible de supprimer la clé : {error}"
+  },
+  "data": {
+    "title": "Données",
+    "desc": "Ta progression est stockée en local. L’export te permet de faire une sauvegarde ou de la transférer sur un autre ordinateur.",
+    "tried": {
+      "one": "{n} question étudiée",
+      "other": "{n} questions étudiées"
+    },
+    "answers": {
+      "one": "{n} réponse",
+      "other": "{n} réponses"
+    },
+    "sumFull": "Actuellement : {tried}, {answers}, {mastered} maîtrisées, {favs} en favoris.",
+    "sumFavs": "Actuellement : {favs} en favoris, pas encore de réponses.",
+    "sumNone": "Pas encore de progression.",
+    "export": "Exporter vers un fichier",
+    "import": "Importer depuis un fichier",
+    "reset": "Réinitialiser la progression…",
+    "cards": {
+      "one": "{n} carte",
+      "other": "{n} cartes"
+    },
+    "sessions": {
+      "one": "{n} séance",
+      "other": "{n} séances"
+    },
+    "exported": "Le fichier d’export a été enregistré dans ton dossier Téléchargements",
+    "imported": {
+      "one": "Progression importée : {n} carte",
+      "other": "Progression importée : {n} cartes"
+    },
+    "importFailed": "Échec de l’import : {error}",
+    "resetDone": "La progression a été réinitialisée"
+  },
+  "import": {
+    "title": "Importer « {name} » ?",
+    "body": "Le fichier contient {cards}, {favs} en favoris et {sessions}. Ta progression actuelle sera <b>remplacée</b>.",
+    "bodyPartial": "Le fichier contient {cards} (dont {known} dans la base actuelle), {favs} en favoris et {sessions}. Ta progression actuelle sera <b>remplacée</b>.",
+    "confirm": "Remplacer la progression",
+    "cancel": "Annuler",
+    "errCorrupt": "Le fichier est endommagé ou n’est pas au format JSON.",
+    "errNoData": "Le fichier ne contient aucune donnée Interview Prep.",
+    "errNoVersion": "Ce n’est pas un fichier d’export Interview Prep : le champ version est absent.",
+    "errVersion": "La version {version} du fichier n’est pas prise en charge (version attendue : 2).",
+    "errFieldObject": "Le champ « {field} » est endommagé : un objet est attendu.",
+    "errFieldArray": "Le champ « {field} » est endommagé : un tableau est attendu.",
+    "errTooLarge": "Le fichier est trop volumineux pour un export Interview Prep."
+  },
+  "reset": {
+    "title": "Supprimer toute la progression ?",
+    "body": "Cela supprimera tes réponses pour {questions}, l’historique de {sessions}, ta série et {favs} en favoris. Tes paramètres sont conservés. Cette action est irréversible, pense donc à exporter d’abord.",
+    "bodyEmpty": "Cela supprimera ton historique et tes favoris. Tes paramètres sont conservés. Cette action est irréversible, pense donc à exporter d’abord.",
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "sessions": {
+      "one": "{n} séance",
+      "other": "{n} séances"
+    },
+    "confirm": "Supprimer la progression",
+    "exportFirst": "Exporter d’abord",
+    "cancel": "Annuler"
+  },
+  "about": {
+    "title": "À propos",
+    "desc": "Un simulateur pour t’entraîner aux questions d’entretien.",
+    "version": "Version",
+    "versionValue": "Interview Prep {version}",
+    "versionDev": "Interview Prep {version} · mode développement dans le navigateur",
+    "base": "Base de questions",
+    "baseValue": "{questions} dans {categories}",
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "categories": {
+      "one": "{n} thème",
+      "other": "{n} thèmes"
+    },
+    "data": "Données",
+    "dataDir": "Stockées en local : <code>{dir}</code>",
+    "dataWebview2": "Stockées en local, dans le profil WebView2 : <code>%LOCALAPPDATA%\\InterviewPrep</code>",
+    "dataPhotino": "Stockées en local, dans le dossier de données de l’application : <code>~/.local/share/InterviewPrep</code> sous Linux, <code>~/Library/Application Support/InterviewPrep</code> sous macOS",
+    "dataBrowser": "Dans le localStorage de ce navigateur",
+    "shortcuts": "Raccourcis clavier"
+  },
+  "shortcuts": {
+    "search": "rechercher des questions",
+    "searchList": "rechercher, lorsque la liste de questions est ouverte",
+    "check": "évaluer une réponse écrite",
+    "next": "question suivante",
+    "show": "afficher la réponse sur une carte",
+    "grade": "noter une carte",
+    "undo": "annuler la note de la carte"
+  }
+}

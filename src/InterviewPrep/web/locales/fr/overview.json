@@ -1,0 +1,194 @@
+{
+  "title": "Vue d’ensemble",
+  "count": {
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "categories": {
+      "one": "{n} catégorie",
+      "other": "{n} catégories"
+    },
+    "levels": {
+      "one": "{n} niveau",
+      "other": "{n} niveaux"
+    }
+  },
+  "head": {
+    "firstRun": "{questions} · {categories} · {levels}",
+    "main": "{questions} · {categories} · {started} commencées"
+  },
+  "status": {
+    "mastered": "Maîtrisées",
+    "learning": "En cours",
+    "weak": "Fragiles",
+    "new": "Nouvelles"
+  },
+  "key": {
+    "mastered": "maîtrisées",
+    "learning": "en cours",
+    "weak": "fragiles"
+  },
+  "stack": {
+    "tip": "Maîtrisées {mastered} · En cours {learning} · Fragiles {weak} · Nouvelles {fresh}"
+  },
+  "when": {
+    "today": "aujourd’hui",
+    "tomorrow": "demain",
+    "dayAfter": "après-demain",
+    "inDays": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    }
+  },
+  "welcome": {
+    "title": "Prépare tes entretiens méthodiquement",
+    "text": "Réponds aux questions avec tes propres mots, comme lors d’un vrai entretien. Ta réponse est comparée aux notions clés de la réponse de référence, et la répétition espacée te ramène chaque question juste avant que tu l’oublies.",
+    "start": "Commencer l’entraînement",
+    "quick": "Démarrage rapide · 5 questions",
+    "quickTitle": "5 questions aléatoires des niveaux Stagiaire et Junior",
+    "browse": "Parcourir la base de questions",
+    "levels": "Par quel niveau commencer"
+  },
+  "steps": {
+    "pick": {
+      "title": "Choisis une catégorie et un niveau",
+      "text": "de stagiaire à senior, les questions sont classées par expérience"
+    },
+    "answer": {
+      "title": "Réponds par écrit",
+      "text": "tu obtiens une note, les notions couvertes et manquantes, et une réponse de référence"
+    },
+    "repeat": {
+      "title": "Révise selon un calendrier",
+      "text": "une question est maîtrisée après plusieurs bonnes réponses d’affilée"
+    }
+  },
+  "categories": "Catégories",
+  "levels": "Niveaux",
+  "next": {
+    "eyebrow": "Et ensuite",
+    "ringTitle": "Maîtrisées : {mastered} sur {total}",
+    "ringLabel": "maîtrisées",
+    "dueTitle": {
+      "one": "{n} question à réviser",
+      "other": "{n} questions à réviser"
+    },
+    "dueWeak": {
+      "one": "{n} est fragile, elle mérite donc ton attention en premier. Une révision ne prend que quelques minutes.",
+      "other": "{n} sont fragiles, elles méritent donc ton attention en premier. Une révision ne prend que quelques minutes."
+    },
+    "dueText": "Ces questions reviennent selon ton calendrier de répétition espacée. Révise-les avant d’oublier les réponses.",
+    "reviewCards": "Réviser avec des cartes",
+    "answerWritten": "Répondre par écrit",
+    "doneTitle": "Les révisions du jour sont terminées",
+    "doneNewWhen": {
+      "one": "Les prochaines questions reviennent {when}. C’est le bon moment pour en aborder de nouvelles : {n} question t’attend encore.",
+      "other": "Les prochaines questions reviennent {when}. C’est le bon moment pour en aborder de nouvelles : {n} questions t’attendent encore."
+    },
+    "doneNew": {
+      "one": "C’est le bon moment pour en aborder de nouvelles : {n} question t’attend encore.",
+      "other": "C’est le bon moment pour en aborder de nouvelles : {n} questions t’attendent encore."
+    },
+    "doneAllWhen": "Les prochaines questions reviennent {when}. Tu as parcouru toute la base, continue de réviser pour bien l’ancrer.",
+    "doneAll": "Tu as parcouru toute la base, continue de réviser pour bien l’ancrer.",
+    "newPractice": "Nouvel entraînement",
+    "freshBtn": {
+      "one": "{n} nouvelle question",
+      "other": "{n} nouvelles questions"
+    }
+  },
+  "kpi": {
+    "masteredSub": "{pct} % de la base · {n} en cours",
+    "due": "À réviser",
+    "tomorrowMore": "{n} de plus demain",
+    "tomorrowNone": "rien pour demain",
+    "tomorrowCount": {
+      "one": "{n} question demain",
+      "other": "{n} questions demain"
+    },
+    "allDone": "tout est fait pour aujourd’hui",
+    "avg": "Note moyenne",
+    "avgNone": "pas encore d’entraînement écrit",
+    "avgLast": {
+      "one": "sur ta dernière séance",
+      "other": "sur tes {n} dernières séances"
+    },
+    "deltaTitle": {
+      "one": "Par rapport à la séance précédente ({n})",
+      "other": "Par rapport aux {n} séances précédentes"
+    },
+    "streak": "Série",
+    "streakUnit": {
+      "one": "jour",
+      "other": "jours"
+    },
+    "streakToday": {
+      "one": "{n} réponse aujourd’hui",
+      "other": "{n} réponses aujourd’hui"
+    },
+    "streakTodayBest": {
+      "one": "{n} réponse aujourd’hui · record {best}",
+      "other": "{n} réponses aujourd’hui · record {best}"
+    },
+    "streakKeep": "réponds aujourd’hui pour la prolonger",
+    "streakStart": "commence aujourd’hui",
+    "streakStartBest": "commence aujourd’hui · record {best}",
+    "flameTitle": "Tu as déjà répondu aujourd’hui"
+  },
+  "weak": {
+    "title": "Points faibles",
+    "avg": "note moy. <b class=\"{tone}\">{score}</b>",
+    "weak": "{n} fragiles",
+    "learning": "{n} en cours",
+    "drill": "S’entraîner ({n})",
+    "drillTitle": {
+      "one": "S’entraîner sur {n} question, les plus faibles d’abord",
+      "other": "S’entraîner sur {n} questions, les plus faibles d’abord"
+    },
+    "noneTitle": "Aucun point faible",
+    "noneText": "Toutes les questions commencées sont maîtrisées. Choisis une nouvelle catégorie pour élargir ta couverture.",
+    "hard": "Questions difficiles",
+    "again": "Répondre de nouveau"
+  },
+  "activity": {
+    "title": "Activité",
+    "answers": {
+      "one": "réponse en 20 semaines",
+      "other": "réponses en 20 semaines"
+    },
+    "activeDays": {
+      "one": "jour actif",
+      "other": "jours actifs"
+    },
+    "bestStreak": {
+      "one": "jour — meilleure série",
+      "other": "jours — meilleure série"
+    },
+    "less": "Moins",
+    "more": "Plus"
+  },
+  "heat": {
+    "aria": "Activité par jour",
+    "cell": {
+      "one": "{date} : {n} réponse",
+      "other": "{date} : {n} réponses"
+    },
+    "cellNone": "{date} : aucune réponse"
+  },
+  "level": {
+    "title": "S’entraîner au niveau {level}",
+    "mastered": "{mastered} / {total} maîtrisées",
+    "avg": "note moy. {n}",
+    "notStarted": "pas commencé"
+  },
+  "cat": {
+    "title": "Entraînement : {name}",
+    "progress": "{mastered} / {total} maîtrisées",
+    "progressAvg": "{mastered} / {total} maîtrisées · moy. {avg}",
+    "notStarted": {
+      "one": "{n} question · pas commencée",
+      "other": "{n} questions · pas commencées"
+    }
+  }
+}

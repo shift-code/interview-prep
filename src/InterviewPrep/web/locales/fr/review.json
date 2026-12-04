@@ -1,0 +1,112 @@
+{
+  "title": "Révision",
+  "subtitle": "Cartes avec répétition espacée : plus ta réponse est sûre, moins la question revient souvent.",
+  "mode": {
+    "due": "Révision planifiée",
+    "new": "Nouvelles cartes",
+    "favorites": "Favoris",
+    "retry": "Correction des erreurs"
+  },
+  "grade": {
+    "no": "Je ne sais plus",
+    "maybe": "Pas sûr",
+    "yes": "Je sais"
+  },
+  "boxHint": {
+    "0": "aujourd’hui",
+    "1": "dans 1 jour",
+    "2": "dans 3 jours",
+    "3": "dans une semaine",
+    "4": "dans 16 jours",
+    "5": "dans 35 jours"
+  },
+  "returnHint": {
+    "0": "revient aujourd’hui",
+    "1": "revient demain",
+    "2": "revient dans 3 jours",
+    "3": "revient dans une semaine",
+    "4": "revient dans 16 jours",
+    "5": "revient dans 35 jours"
+  },
+  "start": {
+    "due": {
+      "label": "À faire aujourd’hui",
+      "ready": "cartes prêtes à être révisées",
+      "nextLater": "les prochaines cartes arrivent plus tard aujourd’hui",
+      "nextTomorrow": "les prochaines cartes arrivent demain",
+      "nextDays": {
+        "one": "les prochaines cartes arrivent dans {n} jour",
+        "other": "les prochaines cartes arrivent dans {n} jours"
+      },
+      "none": "elles apparaîtront après tes premières réponses",
+      "action": "Réviser"
+    },
+    "new": {
+      "label": "Nouvelles cartes",
+      "sub": "selon tes filtres d’entraînement",
+      "subMore": "sur {total} · selon tes filtres d’entraînement",
+      "subNone": "tu as tout étudié selon tes filtres d’entraînement",
+      "action": "Étudier"
+    },
+    "fav": {
+      "label": "Favoris",
+      "sub": "dans un ordre aléatoire",
+      "subNone": "ajoute des questions en favori dans « {section} »",
+      "action": "Parcourir"
+    },
+    "boxes": {
+      "title": "Répartition par boîte",
+      "note": "Maîtrisées : {mastered} sur {n} étudiées (boîte {box} et au-delà).",
+      "box": "Boîte {n}",
+      "emptyTitle": "Rien ici pour l’instant",
+      "emptyText": "Réponds à quelques questions en entraînement ou commence par de nouvelles cartes."
+    },
+    "keys": "<kbd>Espace</kbd> afficher la réponse · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> noter · <kbd>Ctrl Z</kbd> annuler la note · <kbd>Esc</kbd> quitter"
+  },
+  "done": {
+    "headEmpty": "Le paquet est vide",
+    "headGreat": "Bravo !",
+    "headDone": "Paquet terminé",
+    "headWork": "Tu peux encore progresser",
+    "summary": {
+      "one": "{mode} · {n} carte",
+      "other": "{mode} · {n} cartes"
+    },
+    "tallyYes": "Je sais : {n}",
+    "tallyMaybe": "Pas sûr : {n}",
+    "tallyNo": "Je ne sais plus : {n}",
+    "retryNote": "Les cartes que tu ne savais plus reviendront en révision plus tard aujourd’hui.",
+    "retry": "Revoir les erreurs ({n})",
+    "moreNew": "Plus de nouvelles cartes",
+    "close": "Terminé",
+    "undo": "Annuler la dernière note"
+  },
+  "card": {
+    "counter": "Carte {i} sur {total}",
+    "progress": "Cartes terminées",
+    "mini": "Je sais · pas sûr · je ne sais plus",
+    "back": "Retour",
+    "undoTitle": "Annuler la dernière note (Ctrl+Z)",
+    "close": "Fermer",
+    "closeTitle": "Terminer (Esc)",
+    "isNew": "Nouvelle carte",
+    "seen": {
+      "one": "Révisée {n} fois · boîte {box}",
+      "other": "Révisée {n} fois · boîte {box}"
+    },
+    "answerLabel": "Réponse modèle",
+    "gradeGroup": "À quel point tu te souvenais de la réponse",
+    "show": "Afficher la réponse",
+    "practice": "Répondre par écrit",
+    "hintShown": "Sois honnête : c’est ce qui décide du retour de la carte.",
+    "hintHidden": "Rappelle-toi la réponse de tête, puis ouvre la réponse modèle."
+  },
+  "fav": {
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris"
+  },
+  "toast": {
+    "noCards": "Aucune carte correspondante",
+    "undone": "Note annulée"
+  }
+}

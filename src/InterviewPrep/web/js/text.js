@@ -20,7 +20,7 @@ const EN_STOP = 'the a an of to is are was were be been being am in on at by for
   'use uses used using make makes made making get gets got getting went going ' +
   'also just very really quite rather even still only already always often usually sometimes maybe perhaps ' +
   'such each every any all some other another both either neither more most less least many much few lot lots ' +
-  'one thing things something anything nothing everything ways kind like etc eg ie vs via per ' +
+  'thing things something anything nothing everything ways kind like etc eg ie vs via per ' +
   'well however therefore thus hence basically actually simply generally typically mainly mostly ' +
   'yes okay ok need needs needed want wants wanted allow allows allowed ' +
   'cannot whilst amongst towards onto';
@@ -209,7 +209,8 @@ export function stem(word) {
     }
     return word;
   }
-  // abbreviations (db, config, repo…) must be expanded even when short
+  // abbreviations (db, config, repo, k8s…) must be expanded even when short or with digits
+  if (EN_ABBR[word]) return stemEn(word);
   if (/^[a-z]+$/.test(word)) return stemEn(word);
   return word;
 }
@@ -235,16 +236,13 @@ function lev1(a, b) {
 }
 
 // Pairs of English stems one typo apart that are different words: never treat them as a typo of each other.
-const EN_CONFUSABLE = new Set(['thread|threat', 'string|strong', 'pointer|printer', 'pointer|pointed', 'module|modulo', 'client|cliche',
-  'inline|online', 'insert|inset', 'delete|deplete', 'public|pubic', 'access|assess', 'select|reject', 'stack|stick', 'parent|patent',
-  'static|statik', 'compile|complie', 'loop|loom', 'valid|solid', 'object|objext', 'except|accept', 'effect|affect', 'serial|aerial']
-  .filter(p => !/complie|statik|objext/.test(p)));
+const EN_CONFUSABLE = new Set(['thread|threat', 'string|strong', 'pointer|printer', 'modul|modulo', 'client|cliche', 'inlin|onlin']);
 const confusable = (a, b) => EN_CONFUSABLE.has(a < b ? a + '|' + b : b + '|' + a);
 
 // What may follow a shared English stem for two words to count as the same word (process ~ processor,
 // work ~ worker, secur ~ security, inherit ~ inheritance), while class ≁ classic, data ≁ database, state ≁ static.
-const EN_TAIL_SHORT = new Set(['s', 'es', 'er', 'ers', 'or', 'ors', 'ed', 'ing', 'ly']);
-const EN_TAIL_LONG = new Set(['ity', 'ive', 'ing', 'ion', 'ize', 'ous', 'ate', 'ant', 'ent', 'ful', 'ness', 'ment', 'ance', 'ence', 'enci', 'anci', 'ist', 'ism', 'ical', 'ics', 'ers', 'ors']);
+const EN_TAIL_SHORT = new Set(['s', 'es', 'er', 'ers', 'or', 'ors', 'ed', 'ing', 'ly', 'sort']);
+const EN_TAIL_LONG = new Set(['ity', 'iti', 'ive', 'ing', 'ion', 'ize', 'ous', 'ate', 'ant', 'ent', 'ful', 'ness', 'ment', 'ance', 'ence', 'enci', 'anci', 'ist', 'ism', 'ical', 'ics', 'ers', 'ors']);
 function enPrefixOk(min, tail) {
   if (min >= 4 && EN_TAIL_SHORT.has(tail)) return true;
   if (min >= 5 && tail.length <= 2 && tail !== 'ic') return true;
