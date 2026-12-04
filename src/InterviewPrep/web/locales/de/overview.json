@@ -1,0 +1,194 @@
+{
+  "title": "Übersicht",
+  "count": {
+    "questions": {
+      "one": "{n} Frage",
+      "other": "{n} Fragen"
+    },
+    "categories": {
+      "one": "{n} Kategorie",
+      "other": "{n} Kategorien"
+    },
+    "levels": {
+      "one": "{n} Level",
+      "other": "{n} Level"
+    }
+  },
+  "head": {
+    "firstRun": "{questions} · {categories} · {levels}",
+    "main": "{questions} · {categories} · {started} begonnen"
+  },
+  "status": {
+    "mastered": "Gemeistert",
+    "learning": "Im Lernen",
+    "weak": "Schwach",
+    "new": "Neu"
+  },
+  "key": {
+    "mastered": "gemeistert",
+    "learning": "im Lernen",
+    "weak": "schwach"
+  },
+  "stack": {
+    "tip": "Gemeistert {mastered} · Im Lernen {learning} · Schwach {weak} · Neu {fresh}"
+  },
+  "when": {
+    "today": "heute",
+    "tomorrow": "morgen",
+    "dayAfter": "übermorgen",
+    "inDays": {
+      "one": "in {n} Tag",
+      "other": "in {n} Tagen"
+    }
+  },
+  "welcome": {
+    "title": "Bereite dich systematisch auf dein Interview vor",
+    "text": "Beantworte Fragen in eigenen Worten, wie in einem echten Interview. Deine Antwort wird mit den Schlüsselbegriffen der Musterantwort abgeglichen, und die verteilte Wiederholung bringt eine Frage genau dann zurück, wenn du sie zu vergessen drohst.",
+    "start": "Training starten",
+    "quick": "Schnellstart · 5 Fragen",
+    "quickTitle": "5 zufällige Fragen aus den Leveln Intern und Junior",
+    "browse": "Fragenkatalog durchsuchen",
+    "levels": "Mit welchem Level anfangen"
+  },
+  "steps": {
+    "pick": {
+      "title": "Kategorie und Level wählen",
+      "text": "von Intern bis Senior, die Fragen sind nach Erfahrung gruppiert"
+    },
+    "answer": {
+      "title": "Schriftlich antworten",
+      "text": "du erhältst eine Bewertung, die abgedeckten und fehlenden Begriffe und eine Musterantwort"
+    },
+    "repeat": {
+      "title": "Nach Plan wiederholen",
+      "text": "eine Frage gilt als gemeistert, wenn du sie mehrmals hintereinander sicher beantwortet hast"
+    }
+  },
+  "categories": "Kategorien",
+  "levels": "Level",
+  "next": {
+    "eyebrow": "Als Nächstes",
+    "ringTitle": "Gemeistert: {mastered} von {total}",
+    "ringLabel": "gemeistert",
+    "dueTitle": {
+      "one": "{n} Frage zur Wiederholung",
+      "other": "{n} Fragen zur Wiederholung"
+    },
+    "dueWeak": {
+      "one": "{n} davon ist schwach und verdient zuerst Aufmerksamkeit. Eine Wiederholung dauert nur wenige Minuten.",
+      "other": "{n} davon sind schwach und verdienen zuerst Aufmerksamkeit. Eine Wiederholung dauert nur wenige Minuten."
+    },
+    "dueText": "Diese Fragen sind laut Wiederholungsplan wieder dran. Wiederhole sie, bevor die Antworten verblassen.",
+    "reviewCards": "Mit Karteikarten wiederholen",
+    "answerWritten": "Schriftlich antworten",
+    "doneTitle": "Die heutigen Wiederholungen sind erledigt",
+    "doneNewWhen": {
+      "one": "Die nächsten Fragen kommen {when} wieder. Ein guter Moment für Neues: noch {n} Frage offen.",
+      "other": "Die nächsten Fragen kommen {when} wieder. Ein guter Moment für Neues: noch {n} Fragen offen."
+    },
+    "doneNew": {
+      "one": "Ein guter Moment für Neues: noch {n} Frage offen.",
+      "other": "Ein guter Moment für Neues: noch {n} Fragen offen."
+    },
+    "doneAllWhen": "Die nächsten Fragen kommen {when} wieder. Du hast den ganzen Katalog durchgearbeitet, wiederhole weiter, um das Wissen zu festigen.",
+    "doneAll": "Du hast den ganzen Katalog durchgearbeitet, wiederhole weiter, um das Wissen zu festigen.",
+    "newPractice": "Neues Training",
+    "freshBtn": {
+      "one": "{n} neue Frage",
+      "other": "{n} neue Fragen"
+    }
+  },
+  "kpi": {
+    "masteredSub": "{pct} % des Katalogs · {n} im Lernen",
+    "due": "Zur Wiederholung fällig",
+    "tomorrowMore": "{n} weitere morgen",
+    "tomorrowNone": "nichts für morgen",
+    "tomorrowCount": {
+      "one": "{n} Frage morgen",
+      "other": "{n} Fragen morgen"
+    },
+    "allDone": "für heute alles erledigt",
+    "avg": "Ø Bewertung",
+    "avgNone": "noch kein schriftliches Training",
+    "avgLast": {
+      "one": "aus deiner letzten Sitzung",
+      "other": "aus deinen letzten {n} Sitzungen"
+    },
+    "deltaTitle": {
+      "one": "Im Vergleich zur vorherigen {n} Sitzung",
+      "other": "Im Vergleich zu den vorherigen {n} Sitzungen"
+    },
+    "streak": "Serie",
+    "streakUnit": {
+      "one": "Tag",
+      "other": "Tage"
+    },
+    "streakToday": {
+      "one": "{n} Antwort heute",
+      "other": "{n} Antworten heute"
+    },
+    "streakTodayBest": {
+      "one": "{n} Antwort heute · Rekord {best}",
+      "other": "{n} Antworten heute · Rekord {best}"
+    },
+    "streakKeep": "antworte heute, um sie fortzusetzen",
+    "streakStart": "heute starten",
+    "streakStartBest": "heute starten · Rekord {best}",
+    "flameTitle": "Du hast heute schon geantwortet"
+  },
+  "weak": {
+    "title": "Schwachstellen",
+    "avg": "Ø Bewertung <b class=\"{tone}\">{score}</b>",
+    "weak": "{n} schwach",
+    "learning": "{n} im Lernen",
+    "drill": "{n} üben",
+    "drillTitle": {
+      "one": "{n} Frage üben, die schwächste zuerst",
+      "other": "{n} Fragen üben, die schwächsten zuerst"
+    },
+    "noneTitle": "Keine Schwachstellen",
+    "noneText": "Alle begonnenen Fragen sind gemeistert. Wähle eine neue Kategorie, um mehr abzudecken.",
+    "hard": "Schwierige Fragen",
+    "again": "Erneut antworten"
+  },
+  "activity": {
+    "title": "Aktivität",
+    "answers": {
+      "one": "Antwort in 20 Wochen",
+      "other": "Antworten in 20 Wochen"
+    },
+    "activeDays": {
+      "one": "aktiver Tag",
+      "other": "aktive Tage"
+    },
+    "bestStreak": {
+      "one": "Tag — längste Serie",
+      "other": "Tage — längste Serie"
+    },
+    "less": "Weniger",
+    "more": "Mehr"
+  },
+  "heat": {
+    "aria": "Aktivität pro Tag",
+    "cell": {
+      "one": "{date}: {n} Antwort",
+      "other": "{date}: {n} Antworten"
+    },
+    "cellNone": "{date}: keine Antworten"
+  },
+  "level": {
+    "title": "Level {level} trainieren",
+    "mastered": "{mastered} / {total} gemeistert",
+    "avg": "Ø {n}",
+    "notStarted": "nicht begonnen"
+  },
+  "cat": {
+    "title": "Training: {name}",
+    "progress": "{mastered} / {total} gemeistert",
+    "progressAvg": "{mastered} / {total} gemeistert · Ø {avg}",
+    "notStarted": {
+      "one": "{n} Frage · nicht begonnen",
+      "other": "{n} Fragen · nicht begonnen"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "verdict": {
+    "strong": "Respuesta sólida",
+    "partial": "Parcialmente correcta",
+    "weak": "Hay que mejorar",
+    "none": "Sin respuesta",
+    "overridden": "Marcada como correcta manualmente"
+  },
+  "note": {
+    "giveUp": "No diste respuesta: estudia la respuesta de referencia e inténtalo de nuevo más tarde.",
+    "tooShort": "La respuesta es demasiado corta: en una entrevista hay que desarrollar la idea.",
+    "expand": "Intenta responder con más detalle: una definición, cómo funciona, un ejemplo.",
+    "noConcepts": "No aparece ninguno de los conceptos clave. Compara tu respuesta con la de referencia.",
+    "keywordList": "Parece una lista de términos: explica con tus palabras cómo funciona y por qué.",
+    "good": "Los puntos principales están cubiertos.",
+    "gaps": "Faltan algunos puntos importantes: mira lo que no se cubrió."
+  },
+  "err": {
+    "badAiReply": "respuesta no válida de Claude"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "setup": {
+    "title": "练习",
+    "lead": "像真实面试那样用自己的话作答，然后与参考答案对照。",
+    "quickStart": "快速开始",
+    "quickStartHint": "使用下方所选的主题和级别",
+    "custom": "自定义练习",
+    "directions": "主题",
+    "directionsSelected": "已选{n}个",
+    "directionsAllLabel": "全部",
+    "allDirections": "全部主题",
+    "levels": "级别与经验",
+    "size": "每次练习题数",
+    "order": "顺序",
+    "start": "开始",
+    "noteCount": { "other": "{n}道题" },
+    "noteRest": "共{pool}道可选 · {fresh}道新题",
+    "noteEmpty": "所选主题和级别下没有题目",
+    "noteNoNew": "已没有新题——请换一种顺序"
+  },
+  "order": {
+    "weak": "薄弱优先",
+    "new": "仅新题",
+    "random": "随机"
+  },
+  "preset": {
+    "warmup": {
+      "title": "快速热身",
+      "sub": { "other": "{n}道题，薄弱优先" }
+    },
+    "fresh": {
+      "title": "新题",
+      "sub": { "other": "{n}道尚未作答" }
+    },
+    "mistakes": {
+      "title": "纠正错误",
+      "sub": "仅限薄弱和不确定的题目"
+    },
+    "marathon": {
+      "title": "马拉松",
+      "sub": { "other": "{n}道题，随机打乱" }
+    },
+    "count": "{n} / {total}",
+    "none": "没有题目"
+  },
+  "engine": {
+    "claude": "评分方式：Claude",
+    "claudeModel": "评分方式：Claude · {model}",
+    "offline": "评分方式：离线分析",
+    "offlineTitle": "将你的答案与参考答案的关键概念进行比对"
+  },
+  "header": {
+    "position": "第 <b>{cur}</b> 题，共 {total} 题",
+    "single": "单题",
+    "retry": "再练薄弱题",
+    "timerTitle": "本题用时",
+    "finish": "结束",
+    "finishTitleSummary": "结束并查看总结",
+    "finishTitleSetup": "返回设置",
+    "confirmLabel": "确认",
+    "confirmDraft": "你的答案草稿不会被评分。",
+    "confirmDraftSaved": "你的答案草稿不会被评分。已提交的答案会保留。",
+    "keep": "继续",
+    "confirmFinish": "结束"
+  },
+  "card": {
+    "statusNew": "新题",
+    "statusWeak": "薄弱点",
+    "statusMastered": "已掌握",
+    "statusLearning": "学习中",
+    "bestTitle": "最高分",
+    "best": "最高 {n}"
+  },
+  "answer": {
+    "label": "你的答案",
+    "placeholder": "你的答案…请用自己的话解释：它是什么、如何工作、何时使用。",
+    "words": { "other": "{n}字" },
+    "hintEmpty": "结构：是什么 → 如何工作 → 何时使用，并举例",
+    "hintShort": "有点短——补充它如何工作以及原因",
+    "hintOk": "作为口头回答，长度合适",
+    "hintLong": "内容详尽——请确保先说重点",
+    "giveUp": "我不会",
+    "giveUpTitle": "不评分，直接查看参考答案",
+    "submit": "提交评分",
+    "tooShort": "请至少写几句话，或点击“我不会”"
+  },
+  "checking": {
+    "claude": "Claude 正在分析你的答案…",
+    "offline": "正在分析你的答案…",
+    "seconds": "{n} 秒",
+    "skip": "不等了——改用离线分析"
+  },
+  "result": {
+    "checkedClaude": "由 Claude 评分",
+    "checkedOffline": "离线分析",
+    "overridden": "已手动标记为正确",
+    "noAnswer": "未作答",
+    "overriddenSummary": "你已将此答案标记为正确——该题稍后会进入复习。",
+    "noteFallback": "Claude 不可用：{reason}。你的答案已通过关键概念的离线分析评分，结果可能较为粗略。",
+    "noteSkipped": "Claude 评分已中断，改用关键概念的离线分析。",
+    "noteOffline": "离线分析会查找参考答案中的关键概念。如果你用不同的说法表达了同样的意思，请点击“我的答案正确”。",
+    "covered": "已涵盖",
+    "coveredAi": "正确的部分",
+    "coveredNone": "没有提到任何关键概念",
+    "missing": "遗漏",
+    "missingNone": "所有要点都已涵盖",
+    "mistakes": "错误与不准确之处",
+    "compare": "与参考答案对比",
+    "reference": "参考答案",
+    "viewSide": "并排",
+    "viewRef": "仅参考答案",
+    "yourAnswer": "你的答案",
+    "referenceShort": "参考",
+    "wordsTime": "{words} · {time}",
+    "legendWord": "词",
+    "legendOk": "概念出现在你的答案中",
+    "legendMiss": "缺少该概念",
+    "legendHit": "与参考答案一致",
+    "override": "我的答案正确",
+    "overrideTitle": "如果分析有误而你的答案其实是对的",
+    "overrideToast": "已将答案标记为正确",
+    "toSummary": "查看总结",
+    "next": "下一题"
+  },
+  "summary": {
+    "headlineStrong": "表现出色",
+    "headlineGood": "进步不错",
+    "headlineWeak": "还有提升空间",
+    "lineFull": {
+      "other": "{n}道题 · 用时{total} · 平均每题{avg}"
+    },
+    "lineEarly": "提前结束 · 已回答{done}/{all} · 用时{total} · 平均每题{avg}",
+    "tallyStrong": { "other": "<b>{n}</b>道出色" },
+    "tallyPartial": { "other": "<b>{n}</b>道部分正确" },
+    "tallyWeak": { "other": "<b>{n}</b>道薄弱" },
+    "review": "答案回顾",
+    "reviewHint": "点击题目可展开",
+    "wasMissing": "遗漏的内容",
+    "retry": "重练薄弱题（{n}）",
+    "same": "再练一次",
+    "again": "新的练习"
+  },
+  "toast": {
+    "notFound": "未找到题目",
+    "noQuestions": "没有符合所选筛选条件的题目",
+    "needLevel": "至少需要选择一个级别"
+  }
+}

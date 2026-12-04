@@ -1,0 +1,156 @@
+{
+  "title": "设置",
+  "subtitle": "外观、语言、答案评分和你的数据。",
+  "theme": {
+    "title": "主题",
+    "desc": "界面的外观。“跟随系统”会使用操作系统的主题。",
+    "label": "主题",
+    "system": "跟随系统",
+    "dark": "深色",
+    "light": "浅色"
+  },
+  "lang": {
+    "title": "语言",
+    "desc": "界面语言和题目语言可分别选择。",
+    "uiLabel": "界面语言",
+    "uiAuto": "跟随系统",
+    "contentLabel": "题目语言",
+    "contentAuto": "与界面一致",
+    "hint": "Claude 的反馈使用界面语言撰写。对于题目，“{auto}”会选择与界面语言相匹配的题库。选择后应用会重新加载；你的进度不受语言影响。"
+  },
+  "engine": {
+    "title": "答案评分",
+    "desc": "练习中书面答案的分析方式。",
+    "label": "评分方式",
+    "autoTitle": "已连接时使用 Claude",
+    "autoDesc": "深入的反馈：哪里正确、缺少什么、有哪些错误。需要 Anthropic API 密钥，请求按 API 价格计费。网络出现故障时，会自动改用离线分析。",
+    "offlineTitle": "仅离线分析",
+    "offlineDesc": "即时、免费，无需联网。将你的答案与参考答案的关键概念进行比对。"
+  },
+  "ai": {
+    "browserTitle": "浏览器中不可用",
+    "browserText": "Claude 评分仅在桌面应用中可用：密钥由应用的原生部分保存和使用。在这里，答案由离线分析评分。",
+    "checking": "正在检查连接…",
+    "connectedEnv": "密钥已连接 · 模型 <b>{model}</b> · 来自环境变量 ANTHROPIC_API_KEY",
+    "connectedSaved": "密钥已连接 · 模型 <b>{model}</b> · 已保存在应用中",
+    "notSet": "未设置密钥",
+    "noKeyNote": "设置密钥之前，答案由离线分析评分。",
+    "offlineNote": "密钥已保存但未使用：当前选择的是离线分析。",
+    "test": "测试连接",
+    "testing": "正在测试…",
+    "testOk": "Claude 可正常连接 · {time}",
+    "testFail": "无法连接到 Claude：{error}"
+  },
+  "key": {
+    "label": "Anthropic API 密钥",
+    "labelReplace": "替换密钥",
+    "placeholder": "sk-ant-…",
+    "show": "显示密钥",
+    "hide": "隐藏密钥",
+    "save": "保存",
+    "remove": "删除密钥",
+    "removeAsk": "删除密钥？",
+    "removeConfirm": "删除",
+    "cancel": "取消",
+    "helpDpapi": "密钥会在保存前验证，并仅保存在这台电脑上，使用 Windows DPAPI 加密，且不会回传到界面。请在 console.anthropic.com → API Keys 获取密钥。",
+    "helpFile": "密钥会在保存前验证，并仅保存在这台电脑上的一个文件中，只有你的用户账户可以读取。该文件未使用系统钥匙串加密，且不会回传到界面。请在 console.anthropic.com → API Keys 获取密钥。",
+    "helpGeneric": "密钥会在保存前验证，并仅保存在这台电脑上，且不会回传到界面。请在 console.anthropic.com → API Keys 获取密钥。",
+    "empty": "请将密钥粘贴到上方的输入框中。",
+    "spaces": "密钥不能包含空格或换行。",
+    "prefix": "这看起来不像 Anthropic 密钥：它应以“sk-ant-”开头。",
+    "checking": "正在验证密钥…",
+    "saved": "密钥已验证并保存。",
+    "savedEngineOn": "密钥已验证并保存。现已启用 Claude 评分。",
+    "saveFailed": "密钥未保存：{error}",
+    "removing": "正在删除…",
+    "removedEnv": "已删除保存的密钥，将使用环境变量中的密钥。",
+    "removed": "密钥已删除。答案将由离线分析评分。",
+    "removeFailed": "无法删除密钥：{error}"
+  },
+  "data": {
+    "title": "数据",
+    "desc": "你的进度保存在本地。通过导出可以备份，或迁移到另一台电脑。",
+    "tried": {
+      "other": "已学{n}道题"
+    },
+    "answers": {
+      "other": "{n}次回答"
+    },
+    "sumFull": "目前：{tried}，{answers}，已掌握{mastered}道，收藏{favs}道。",
+    "sumFavs": "目前：收藏{favs}道，还没有回答。",
+    "sumNone": "还没有进度。",
+    "export": "导出到文件",
+    "import": "从文件导入",
+    "reset": "重置进度…",
+    "cards": {
+      "other": "{n}张卡片"
+    },
+    "sessions": {
+      "other": "{n}次练习"
+    },
+    "exported": "导出文件已保存到下载文件夹",
+    "imported": {
+      "other": "进度已导入：{n}张卡片"
+    },
+    "importFailed": "导入失败：{error}",
+    "resetDone": "进度已重置"
+  },
+  "import": {
+    "title": "导入“{name}”？",
+    "body": "该文件包含{cards}、收藏{favs}道以及{sessions}。你当前的进度将被<b>替换</b>。",
+    "bodyPartial": "该文件包含{cards}（其中{known}张在当前题库中）、收藏{favs}道以及{sessions}。你当前的进度将被<b>替换</b>。",
+    "confirm": "替换进度",
+    "cancel": "取消",
+    "errCorrupt": "文件已损坏或不是 JSON 格式。",
+    "errNoData": "文件中没有 Interview Prep 的数据。",
+    "errNoVersion": "这不是 Interview Prep 的导出文件：缺少 version 字段。",
+    "errVersion": "不支持文件版本 {version}（需要 2）。",
+    "errFieldObject": "“{field}”字段已损坏：应为对象。",
+    "errFieldArray": "“{field}”字段已损坏：应为数组。",
+    "errTooLarge": "文件过大，不是 Interview Prep 的导出文件。"
+  },
+  "reset": {
+    "title": "删除所有进度？",
+    "body": "这将删除你对{questions}的回答、{sessions}的历史、连续天数以及收藏{favs}道。你的设置会保留。此操作无法撤销，建议先导出。",
+    "bodyEmpty": "这将删除你的历史记录和收藏。你的设置会保留。此操作无法撤销，建议先导出。",
+    "questions": {
+      "other": "{n}道题"
+    },
+    "sessions": {
+      "other": "{n}次练习"
+    },
+    "confirm": "删除进度",
+    "exportFirst": "先导出",
+    "cancel": "取消"
+  },
+  "about": {
+    "title": "关于",
+    "desc": "面试题练习工具。",
+    "version": "版本",
+    "versionValue": "Interview Prep {version}",
+    "versionDev": "Interview Prep {version} · 浏览器开发模式",
+    "base": "题库",
+    "baseValue": "{categories}共{questions}",
+    "questions": {
+      "other": "{n}道题"
+    },
+    "categories": {
+      "other": "{n}个主题"
+    },
+    "data": "数据",
+    "dataDir": "存储在本地：<code>{dir}</code>",
+    "dataWebview2": "存储在本地的 WebView2 配置文件中：<code>%LOCALAPPDATA%\\InterviewPrep</code>",
+    "dataPhotino": "存储在本地的应用数据文件夹中：Linux 为 <code>~/.local/share/InterviewPrep</code>，macOS 为 <code>~/Library/Application Support/InterviewPrep</code>",
+    "dataBrowser": "存储在此浏览器的 localStorage 中",
+    "shortcuts": "键盘快捷键"
+  },
+  "shortcuts": {
+    "search": "搜索题目",
+    "searchList": "在题目列表打开时搜索",
+    "check": "提交书面答案评分",
+    "next": "下一题",
+    "show": "在卡片上显示答案",
+    "grade": "给卡片评分",
+    "undo": "撤销卡片评分"
+  }
+}

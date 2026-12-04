@@ -1,0 +1,173 @@
+{
+  "setup": {
+    "title": "Práctica",
+    "lead": "Responde con tus propias palabras, como en una entrevista real, y compara con la referencia.",
+    "quickStart": "Inicio rápido",
+    "quickStartHint": "usa los temas y niveles elegidos abajo",
+    "custom": "Sesión personalizada",
+    "directions": "Temas",
+    "directionsSelected": "{n} seleccionados",
+    "directionsAllLabel": "todos",
+    "allDirections": "Todos los temas",
+    "levels": "Nivel y experiencia",
+    "size": "Preguntas por sesión",
+    "order": "Orden",
+    "start": "Empezar",
+    "noteCount": {
+      "one": "{n} pregunta",
+      "other": "{n} preguntas"
+    },
+    "noteRest": "de {pool} disponibles · {fresh} nuevas",
+    "noteEmpty": "No hay preguntas para los temas y niveles elegidos",
+    "noteNoNew": "No quedan preguntas nuevas: elige otro orden"
+  },
+  "order": {
+    "weak": "Las más débiles primero",
+    "new": "Solo nuevas",
+    "random": "Aleatorio"
+  },
+  "preset": {
+    "warmup": {
+      "title": "Calentamiento rápido",
+      "sub": {
+        "one": "{n} pregunta, la más débil primero",
+        "other": "{n} preguntas, las más débiles primero"
+      }
+    },
+    "fresh": {
+      "title": "Preguntas nuevas",
+      "sub": {
+        "one": "{n} sin responder aún",
+        "other": "{n} sin responder aún"
+      }
+    },
+    "mistakes": {
+      "title": "Corrige tus errores",
+      "sub": "Solo las débiles e inseguras"
+    },
+    "marathon": {
+      "title": "Maratón",
+      "sub": {
+        "one": "{n} pregunta, mezclada",
+        "other": "{n} preguntas, mezcladas"
+      }
+    },
+    "count": "{n} de {total}",
+    "none": "sin preguntas"
+  },
+  "engine": {
+    "claude": "Evalúa: Claude",
+    "claudeModel": "Evalúa: Claude · {model}",
+    "offline": "Evalúa: análisis sin conexión",
+    "offlineTitle": "Tu respuesta se compara con los conceptos clave de la referencia"
+  },
+  "header": {
+    "position": "Pregunta <b>{cur}</b> de {total}",
+    "single": "Pregunta única",
+    "retry": "Repetir las débiles",
+    "timerTitle": "Tiempo en esta pregunta",
+    "finish": "Terminar",
+    "finishTitleSummary": "Terminar y mostrar el resumen",
+    "finishTitleSetup": "Volver a la configuración",
+    "confirmLabel": "Confirmación",
+    "confirmDraft": "Tu borrador de respuesta no se evaluará.",
+    "confirmDraftSaved": "Tu borrador de respuesta no se evaluará. Las respuestas ya dadas se guardan.",
+    "keep": "Continuar",
+    "confirmFinish": "Terminar"
+  },
+  "card": {
+    "statusNew": "Nueva",
+    "statusWeak": "Punto débil",
+    "statusMastered": "Dominada",
+    "statusLearning": "En curso",
+    "bestTitle": "Mejor nota",
+    "best": "mejor {n}"
+  },
+  "answer": {
+    "label": "Tu respuesta",
+    "placeholder": "Tu respuesta… Explica con tus palabras: qué es, cómo funciona, cuándo usarlo.",
+    "words": {
+      "one": "{n} palabra",
+      "other": "{n} palabras"
+    },
+    "hintEmpty": "Estructura: qué es → cómo funciona → cuándo usarlo, un ejemplo",
+    "hintShort": "Un poco corta: añade cómo funciona y por qué",
+    "hintOk": "Buena extensión para una respuesta oral",
+    "hintLong": "Detallada: asegúrate de que lo principal vaya primero",
+    "giveUp": "No lo sé",
+    "giveUpTitle": "Mostrar la referencia sin evaluar",
+    "submit": "Comprobar",
+    "tooShort": "Escribe al menos un par de frases o pulsa «No lo sé»"
+  },
+  "checking": {
+    "claude": "Claude está analizando tu respuesta…",
+    "offline": "Analizando tu respuesta…",
+    "seconds": "{n} s",
+    "skip": "No esperar: análisis sin conexión"
+  },
+  "result": {
+    "checkedClaude": "Evaluada por Claude",
+    "checkedOffline": "Análisis sin conexión",
+    "overridden": "Marcada como correcta manualmente",
+    "noAnswer": "Sin respuesta",
+    "overriddenSummary": "Marcaste esta respuesta como correcta: la pregunta volverá para repasarse más adelante.",
+    "noteFallback": "Claude no está disponible: {reason}. Tu respuesta se evaluó con el análisis sin conexión de conceptos clave, así que la nota puede ser menos precisa.",
+    "noteSkipped": "Se interrumpió la evaluación de Claude: se usó el análisis sin conexión de conceptos clave.",
+    "noteOffline": "El análisis sin conexión busca los conceptos clave de la referencia. Si dijiste lo mismo con otras palabras, pulsa «Mi respuesta es correcta».",
+    "covered": "Cubierto",
+    "coveredAi": "Lo que es correcto",
+    "coveredNone": "No se mencionó ningún concepto clave",
+    "missing": "Falta",
+    "missingNone": "Todos los puntos principales están cubiertos",
+    "mistakes": "Errores e imprecisiones",
+    "compare": "Comparación con la referencia",
+    "reference": "Respuesta de referencia",
+    "viewSide": "Lado a lado",
+    "viewRef": "Solo referencia",
+    "yourAnswer": "Tu respuesta",
+    "referenceShort": "Referencia",
+    "wordsTime": "{words} · {time}",
+    "legendWord": "palabra",
+    "legendOk": "el concepto está en tu respuesta",
+    "legendMiss": "falta el concepto",
+    "legendHit": "coincide con la referencia",
+    "override": "Mi respuesta es correcta",
+    "overrideTitle": "Si el análisis se equivocó y tu respuesta era correcta",
+    "overrideToast": "Respuesta marcada como correcta",
+    "toSummary": "Ir al resumen",
+    "next": "Siguiente pregunta"
+  },
+  "summary": {
+    "headlineStrong": "Sesión excelente",
+    "headlineGood": "Buen progreso",
+    "headlineWeak": "Hay margen de mejora",
+    "lineFull": {
+      "one": "{n} pregunta · tiempo {total} · {avg} por pregunta de media",
+      "other": "{n} preguntas · tiempo {total} · {avg} por pregunta de media"
+    },
+    "lineEarly": "Terminada antes · respondidas {done} de {all} · tiempo {total} · {avg} por pregunta de media",
+    "tallyStrong": {
+      "one": "<b>{n}</b> sólida",
+      "other": "<b>{n}</b> sólidas"
+    },
+    "tallyPartial": {
+      "one": "<b>{n}</b> parcial",
+      "other": "<b>{n}</b> parciales"
+    },
+    "tallyWeak": {
+      "one": "<b>{n}</b> débil",
+      "other": "<b>{n}</b> débiles"
+    },
+    "review": "Revisión de respuestas",
+    "reviewHint": "haz clic en una pregunta para desplegarla",
+    "wasMissing": "Faltaba",
+    "retry": "Repetir las débiles ({n})",
+    "same": "Repetir sesión",
+    "again": "Nueva práctica"
+  },
+  "toast": {
+    "notFound": "Pregunta no encontrada",
+    "noQuestions": "Ninguna pregunta coincide con los filtros seleccionados",
+    "needLevel": "Se necesita al menos un nivel"
+  }
+}

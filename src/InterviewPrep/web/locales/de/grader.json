@@ -1,0 +1,21 @@
+{
+  "verdict": {
+    "strong": "Starke Antwort",
+    "partial": "Teilweise richtig",
+    "weak": "Nachbessern",
+    "none": "Keine Antwort",
+    "overridden": "Manuell als richtig markiert"
+  },
+  "note": {
+    "giveUp": "Keine Antwort gegeben — sieh dir die Musterantwort an und versuche es später noch einmal.",
+    "tooShort": "Die Antwort ist zu kurz — im Interview musst du deinen Gedanken ausführen.",
+    "expand": "Antworte ausführlicher: mit Definition, Funktionsweise und einem Beispiel.",
+    "noConcepts": "Keiner der Schlüsselbegriffe kam vor. Vergleiche deine Antwort mit der Musterantwort.",
+    "keywordList": "Das wirkt wie eine Aufzählung von Begriffen — erkläre in eigenen Worten, wie es funktioniert und warum.",
+    "good": "Die wichtigsten Punkte sind abgedeckt.",
+    "gaps": "Einige wichtige Punkte fehlen — sieh nach, was nicht abgedeckt ist."
+  },
+  "err": {
+    "badAiReply": "ungültige Antwort von Claude"
+  }
+}

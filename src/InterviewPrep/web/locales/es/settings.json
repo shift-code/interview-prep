@@ -1,0 +1,165 @@
+{
+  "title": "Ajustes",
+  "subtitle": "Apariencia, idioma, evaluación de respuestas y tus datos.",
+  "theme": {
+    "title": "Tema",
+    "desc": "Cómo se ve la interfaz. «Sistema» sigue el tema de tu sistema operativo.",
+    "label": "Tema",
+    "system": "Sistema",
+    "dark": "Oscuro",
+    "light": "Claro"
+  },
+  "lang": {
+    "title": "Idioma",
+    "desc": "El idioma de la interfaz y el de las preguntas se eligen por separado.",
+    "uiLabel": "Idioma de la interfaz",
+    "uiAuto": "Sistema",
+    "contentLabel": "Idioma de las preguntas",
+    "contentAuto": "Igual que la interfaz",
+    "hint": "Los comentarios de Claude se escriben en el idioma de la interfaz. Para las preguntas, «{auto}» elige el banco que corresponde al idioma de la interfaz. La aplicación se recarga al elegir; tu progreso no depende del idioma."
+  },
+  "engine": {
+    "title": "Evaluación de respuestas",
+    "desc": "Cómo se analizan las respuestas escritas en la práctica.",
+    "label": "Método de evaluación",
+    "autoTitle": "Claude, si está conectado",
+    "autoDesc": "Comentarios detallados: qué está bien, qué falta, errores. Requiere una clave de API de Anthropic; las solicitudes se cobran según las tarifas de la API. Si falla la red, el análisis sin conexión toma el relevo automáticamente.",
+    "offlineTitle": "Solo análisis sin conexión",
+    "offlineDesc": "Instantáneo y gratuito, sin necesidad de internet. Compara tu respuesta con los conceptos clave de la respuesta modelo."
+  },
+  "ai": {
+    "browserTitle": "No disponible en el navegador",
+    "browserText": "La evaluación con Claude solo funciona en la aplicación de escritorio: la clave la guarda y usa la parte nativa de la aplicación. Aquí, las respuestas se evalúan con el análisis sin conexión.",
+    "checking": "Comprobando la conexión…",
+    "connectedEnv": "Clave conectada · modelo <b>{model}</b> · desde la variable de entorno ANTHROPIC_API_KEY",
+    "connectedSaved": "Clave conectada · modelo <b>{model}</b> · guardada en la aplicación",
+    "notSet": "Sin clave configurada",
+    "noKeyNote": "Mientras no haya una clave, las respuestas se evalúan con el análisis sin conexión.",
+    "offlineNote": "Hay una clave guardada pero no se usa: está seleccionado el análisis sin conexión.",
+    "test": "Probar conexión",
+    "testing": "Probando…",
+    "testOk": "Claude responde · {time}",
+    "testFail": "No se puede conectar con Claude: {error}"
+  },
+  "key": {
+    "label": "Clave de API de Anthropic",
+    "labelReplace": "Reemplazar clave",
+    "placeholder": "sk-ant-…",
+    "show": "Mostrar clave",
+    "hide": "Ocultar clave",
+    "save": "Guardar",
+    "remove": "Eliminar clave",
+    "removeAsk": "¿Eliminar la clave?",
+    "removeConfirm": "Eliminar",
+    "cancel": "Cancelar",
+    "helpDpapi": "La clave se verifica antes de guardarse y se almacena solo en este equipo, cifrada con Windows DPAPI. Nunca se devuelve a la interfaz. Obtén una clave en console.anthropic.com → API Keys.",
+    "helpFile": "La clave se verifica antes de guardarse y se almacena solo en este equipo, en un archivo que únicamente tu cuenta de usuario puede leer. El archivo no está cifrado con el llavero del sistema. Nunca se devuelve a la interfaz. Obtén una clave en console.anthropic.com → API Keys.",
+    "helpGeneric": "La clave se verifica antes de guardarse y se almacena solo en este equipo. Nunca se devuelve a la interfaz. Obtén una clave en console.anthropic.com → API Keys.",
+    "empty": "Pega la clave en el campo de arriba.",
+    "spaces": "La clave no debe contener espacios ni saltos de línea.",
+    "prefix": "No parece una clave de Anthropic: debe empezar por «sk-ant-».",
+    "checking": "Verificando la clave…",
+    "saved": "La clave se verificó y se guardó.",
+    "savedEngineOn": "La clave se verificó y se guardó. La evaluación con Claude está activada.",
+    "saveFailed": "La clave no se guardó: {error}",
+    "removing": "Eliminando…",
+    "removedEnv": "Se eliminó la clave guardada. Se usa la clave de la variable de entorno.",
+    "removed": "Se eliminó la clave. Las respuestas se evalúan con el análisis sin conexión.",
+    "removeFailed": "No se pudo eliminar la clave: {error}"
+  },
+  "data": {
+    "title": "Datos",
+    "desc": "Tu progreso se guarda localmente. Exportar te permite hacer una copia de seguridad o llevarlo a otro equipo.",
+    "tried": {
+      "one": "{n} pregunta estudiada",
+      "other": "{n} preguntas estudiadas"
+    },
+    "answers": {
+      "one": "{n} respuesta",
+      "other": "{n} respuestas"
+    },
+    "sumFull": "Ahora mismo: {tried}, {answers}, {mastered} dominadas, {favs} en favoritas.",
+    "sumFavs": "Ahora mismo: {favs} en favoritas, aún sin respuestas.",
+    "sumNone": "Aún no hay progreso.",
+    "export": "Exportar a archivo",
+    "import": "Importar desde archivo",
+    "reset": "Restablecer progreso…",
+    "cards": {
+      "one": "{n} tarjeta",
+      "other": "{n} tarjetas"
+    },
+    "sessions": {
+      "one": "{n} sesión",
+      "other": "{n} sesiones"
+    },
+    "exported": "El archivo de exportación se guardó en tu carpeta de descargas",
+    "imported": {
+      "one": "Progreso importado: {n} tarjeta",
+      "other": "Progreso importado: {n} tarjetas"
+    },
+    "importFailed": "Error al importar: {error}",
+    "resetDone": "Se restableció el progreso"
+  },
+  "import": {
+    "title": "¿Importar «{name}»?",
+    "body": "El archivo contiene {cards}, {favs} en favoritas y {sessions}. Tu progreso actual se <b>reemplazará</b>.",
+    "bodyPartial": "El archivo contiene {cards} ({known} de ellas en el banco actual), {favs} en favoritas y {sessions}. Tu progreso actual se <b>reemplazará</b>.",
+    "confirm": "Reemplazar progreso",
+    "cancel": "Cancelar",
+    "errCorrupt": "El archivo está dañado o no es JSON.",
+    "errNoData": "El archivo no contiene datos de Interview Prep.",
+    "errNoVersion": "No es un archivo de exportación de Interview Prep: falta el campo version.",
+    "errVersion": "La versión {version} del archivo no es compatible (se esperaba 2).",
+    "errFieldObject": "El campo «{field}» está dañado: se esperaba un objeto.",
+    "errFieldArray": "El campo «{field}» está dañado: se esperaba una matriz.",
+    "errTooLarge": "El archivo es demasiado grande para ser una exportación de Interview Prep."
+  },
+  "reset": {
+    "title": "¿Eliminar todo el progreso?",
+    "body": "Se eliminarán tus respuestas de {questions}, el historial de {sessions}, tu racha y {favs} en favoritas. Tus ajustes se conservan. Esta acción no se puede deshacer, así que quizá quieras exportar antes.",
+    "bodyEmpty": "Se eliminarán tu historial y tus favoritas. Tus ajustes se conservan. Esta acción no se puede deshacer, así que quizá quieras exportar antes.",
+    "questions": {
+      "one": "{n} pregunta",
+      "other": "{n} preguntas"
+    },
+    "sessions": {
+      "one": "{n} sesión",
+      "other": "{n} sesiones"
+    },
+    "confirm": "Eliminar progreso",
+    "exportFirst": "Exportar primero",
+    "cancel": "Cancelar"
+  },
+  "about": {
+    "title": "Acerca de",
+    "desc": "Un entrenador de preguntas de entrevista.",
+    "version": "Versión",
+    "versionValue": "Interview Prep {version}",
+    "versionDev": "Interview Prep {version} · modo de desarrollo en el navegador",
+    "base": "Banco de preguntas",
+    "baseValue": "{questions} en {categories}",
+    "questions": {
+      "one": "{n} pregunta",
+      "other": "{n} preguntas"
+    },
+    "categories": {
+      "one": "{n} tema",
+      "other": "{n} temas"
+    },
+    "data": "Datos",
+    "dataDir": "Almacenado localmente: <code>{dir}</code>",
+    "dataWebview2": "Almacenado localmente, en el perfil de WebView2: <code>%LOCALAPPDATA%\\InterviewPrep</code>",
+    "dataPhotino": "Almacenado localmente, en la carpeta de datos de la aplicación: <code>~/.local/share/InterviewPrep</code> en Linux, <code>~/Library/Application Support/InterviewPrep</code> en macOS",
+    "dataBrowser": "En el localStorage de este navegador",
+    "shortcuts": "Atajos de teclado"
+  },
+  "shortcuts": {
+    "search": "buscar preguntas",
+    "searchList": "buscar, con la lista de preguntas abierta",
+    "check": "evaluar una respuesta escrita",
+    "next": "siguiente pregunta",
+    "show": "mostrar la respuesta en una tarjeta",
+    "grade": "valorar una tarjeta",
+    "undo": "deshacer la valoración de la tarjeta"
+  }
+}

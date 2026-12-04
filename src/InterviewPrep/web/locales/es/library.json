@@ -1,0 +1,61 @@
+{
+  "title": "Preguntas",
+  "subtitle": "Todo el banco con respuestas modelo. Busca entre preguntas y respuestas.",
+  "search": {
+    "placeholder": "Buscar preguntas y respuestas",
+    "label": "Buscar preguntas y respuestas"
+  },
+  "filter": {
+    "category": "Tema",
+    "allCategories": "Todos los temas",
+    "status": "Estado",
+    "level": "Nivel",
+    "reset": "Restablecer filtros"
+  },
+  "status": {
+    "all": "Cualquier estado",
+    "new": "Nuevas",
+    "learning": "En estudio",
+    "weak": "Débiles",
+    "mastered": "Dominadas",
+    "fav": "Favoritas"
+  },
+  "state": {
+    "new": "Nueva",
+    "learning": "En estudio",
+    "weak": "Débil",
+    "mastered": "Dominada"
+  },
+  "total": {
+    "all": {
+      "one": "{n} pregunta",
+      "other": "{n} preguntas"
+    },
+    "of": {
+      "one": "{n} pregunta de {total}",
+      "other": "{n} preguntas de {total}"
+    }
+  },
+  "fav": {
+    "add": "Añadir a favoritas",
+    "remove": "Quitar de favoritas"
+  },
+  "answer": {
+    "region": "Respuesta modelo",
+    "practice": "Responder por escrito"
+  },
+  "empty": {
+    "favTitle": "Aún no hay favoritas",
+    "favText": "Marca preguntas con una estrella para crear tu propio conjunto de repaso.",
+    "noQuery": "No se encontró nada para «{query}»",
+    "noFilters": "Ninguna pregunta coincide con los filtros seleccionados",
+    "hint": "Revisa la ortografía o prueba con un sinónimo.",
+    "hintFilters": "Revisa la ortografía, prueba con un sinónimo o restablece los filtros.",
+    "clearSearch": "Borrar búsqueda"
+  },
+  "partial": "No todas las palabras de tu consulta aparecen juntas, así que estas preguntas coinciden solo con algunas.",
+  "more": {
+    "show": "Mostrar {n} más",
+    "left": "de {n}"
+  }
+}

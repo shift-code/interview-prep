@@ -1,0 +1,103 @@
+{
+  "app": {
+    "tagline": "Interview-Training",
+    "loading": "Fragen werden geladen…",
+    "skip": "Zum Inhalt springen",
+    "navLabel": "Navigation",
+    "title": "{page} — Interview Prep",
+    "loadFailed": "Die Fragen konnten nicht geladen werden: {message}"
+  },
+  "nav": {
+    "overview": "Übersicht",
+    "practice": "Training",
+    "review": "Wiederholung",
+    "library": "Fragen",
+    "progress": "Fortschritt",
+    "settings": "Einstellungen",
+    "groupLearn": "Lernen",
+    "groupBase": "Wissensbasis",
+    "dueTitle": "Zur Wiederholung fällig"
+  },
+  "side": {
+    "streak": {
+      "one": "Serie: {n} Tag",
+      "other": "Serie: {n} Tage"
+    },
+    "streakStart": "Starte heute eine Serie",
+    "activity": "Aktivität der letzten 7 Tage",
+    "themeLight": "Helles Design",
+    "themeDark": "Dunkles Design",
+    "themeToLight": "Zum hellen Design wechseln",
+    "themeToDark": "Zum dunklen Design wechseln"
+  },
+  "count": {
+    "questions": {
+      "one": "{n} Frage",
+      "other": "{n} Fragen"
+    },
+    "days": {
+      "one": "{n} Tag",
+      "other": "{n} Tage"
+    },
+    "answers": {
+      "one": "{n} Antwort",
+      "other": "{n} Antworten"
+    },
+    "minutes": {
+      "one": "{n} Minute",
+      "other": "{n} Minuten"
+    }
+  },
+  "level": {
+    "0": {
+      "name": "Intern",
+      "exp": "keine Erfahrung, Praktikum"
+    },
+    "1": {
+      "name": "Junior",
+      "exp": "bis 1 Jahr"
+    },
+    "2": {
+      "name": "Middle",
+      "exp": "1–3 Jahre"
+    },
+    "3": {
+      "name": "Senior",
+      "exp": "3+ Jahre"
+    }
+  },
+  "err": {
+    "badQuestionFile": "Fragendatei ist beschädigt: {id}",
+    "badIndex": "Ungültige Kategorieliste (index.json)",
+    "storageUnavailable": "Speicher nicht verfügbar",
+    "importCorrupt": "Die Datei ist beschädigt oder kein JSON",
+    "importUnsupported": "Nicht unterstütztes Dateiformat",
+    "importSaveFailed": "Der importierte Fortschritt konnte nicht gespeichert werden: Speicher nicht verfügbar oder voll"
+  },
+  "host": {
+    "hostOnly": "Nur in der Desktop-App verfügbar",
+    "timeout": "Die App hat nicht rechtzeitig geantwortet. Versuche es erneut.",
+    "cancelled": "Anfrage abgebrochen",
+    "invalidRequest": "Ungültige Anfrage",
+    "emptyAnswer": "Die Antwort ist leer — es gibt nichts zu bewerten",
+    "answerTooLong": "Die Antwort ist zu lang (mehr als {max} Zeichen)",
+    "noKey": "Kein API-Schlüssel hinterlegt. Füge ihn in den Einstellungen hinzu.",
+    "invalidKey": "Ungültiger API-Schlüssel",
+    "forbidden": "Dieser Schlüssel hat keinen Zugriff auf das Modell",
+    "modelUnavailable": "Das Modell {model} ist mit diesem Schlüssel nicht verfügbar",
+    "noCredit": "Das Guthaben des Anthropic-Kontos reicht nicht aus",
+    "rateLimit": "Anfragelimit überschritten, versuche es in einer Minute erneut",
+    "overloaded": "Claude ist gerade überlastet, versuche es gleich noch einmal",
+    "serviceUnavailable": "Der Anthropic-Dienst ist vorübergehend nicht verfügbar, versuche es später erneut",
+    "apiError": "API-Fehler: {detail}",
+    "network": "Der Anthropic-Server ist nicht erreichbar. Prüfe deine Internetverbindung oder den Proxy.",
+    "refusal": "Claude hat die Bewertung dieser Antwort abgelehnt",
+    "truncated": "Die Antwort des Modells wurde abgeschnitten, versuche es erneut",
+    "badFormat": "Claude hat eine Antwort in einem unerwarteten Format geliefert, versuche es erneut",
+    "badKeyFormat": "Der Schlüssel enthält ungültige Zeichen. Kopiere ihn erneut aus der Anthropic-Konsole.",
+    "keySaveFailed": "Der Schlüssel konnte nicht auf dem Datenträger gespeichert werden: {detail}",
+    "internal": "Interner App-Fehler: {detail}",
+    "unknownCommand": "Unbekannter Befehl: {type}",
+    "unknown": "Unbekannter Fehler"
+  }
+}

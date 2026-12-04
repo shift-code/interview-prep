@@ -585,3 +585,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   .btn, .chip, .panel, .input, .textarea { border: 1px solid CanvasText; }
   .nav a.active { outline: 2px solid Highlight; }
 }
+
+html:lang(zh) {
+  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
+}

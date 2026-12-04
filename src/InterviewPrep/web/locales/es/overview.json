@@ -1,0 +1,194 @@
+{
+  "title": "Resumen",
+  "count": {
+    "questions": {
+      "one": "{n} pregunta",
+      "other": "{n} preguntas"
+    },
+    "categories": {
+      "one": "{n} categoría",
+      "other": "{n} categorías"
+    },
+    "levels": {
+      "one": "{n} nivel",
+      "other": "{n} niveles"
+    }
+  },
+  "head": {
+    "firstRun": "{questions} · {categories} · {levels}",
+    "main": "{questions} · {categories} · {started} empezadas"
+  },
+  "status": {
+    "mastered": "Dominadas",
+    "learning": "En curso",
+    "weak": "Débiles",
+    "new": "Nuevas"
+  },
+  "key": {
+    "mastered": "dominadas",
+    "learning": "en curso",
+    "weak": "débiles"
+  },
+  "stack": {
+    "tip": "Dominadas {mastered} · En curso {learning} · Débiles {weak} · Nuevas {fresh}"
+  },
+  "when": {
+    "today": "hoy",
+    "tomorrow": "mañana",
+    "dayAfter": "pasado mañana",
+    "inDays": {
+      "one": "en {n} día",
+      "other": "en {n} días"
+    }
+  },
+  "welcome": {
+    "title": "Prepárate para tu entrevista de forma sistemática",
+    "text": "Responde con tus propias palabras, como en una entrevista real. Tu respuesta se compara con los conceptos clave de la respuesta de referencia, y la repetición espaciada te devuelve cada pregunta justo cuando estás a punto de olvidarla.",
+    "start": "Empezar práctica",
+    "quick": "Inicio rápido · 5 preguntas",
+    "quickTitle": "5 preguntas aleatorias de los niveles Intern y Junior",
+    "browse": "Explorar el banco de preguntas",
+    "levels": "Con qué nivel empezar"
+  },
+  "steps": {
+    "pick": {
+      "title": "Elige categoría y nivel",
+      "text": "de Intern a Senior, las preguntas se agrupan por experiencia"
+    },
+    "answer": {
+      "title": "Responde por escrito",
+      "text": "recibes una nota, los conceptos que cubriste y los que faltaron, y una respuesta de referencia"
+    },
+    "repeat": {
+      "title": "Repasa según el calendario",
+      "text": "una pregunta se considera dominada tras varias respuestas seguras seguidas"
+    }
+  },
+  "categories": "Categorías",
+  "levels": "Niveles",
+  "next": {
+    "eyebrow": "Lo siguiente",
+    "ringTitle": "Dominadas {mastered} de {total}",
+    "ringLabel": "dominadas",
+    "dueTitle": {
+      "one": "{n} pregunta por repasar",
+      "other": "{n} preguntas por repasar"
+    },
+    "dueWeak": {
+      "one": "{n} de ellas es débil, así que merece atención primero. Un repaso toma solo un par de minutos.",
+      "other": "{n} de ellas son débiles, así que merecen atención primero. Un repaso toma solo un par de minutos."
+    },
+    "dueText": "Estas preguntas vuelven a tu calendario de repetición espaciada. Repásalas antes de que se te olviden.",
+    "reviewCards": "Repasar con tarjetas",
+    "answerWritten": "Responder por escrito",
+    "doneTitle": "Los repasos de hoy están hechos",
+    "doneNewWhen": {
+      "one": "Las próximas preguntas vuelven {when}. Buen momento para abordar otras nuevas: aún queda {n} pregunta.",
+      "other": "Las próximas preguntas vuelven {when}. Buen momento para abordar otras nuevas: aún quedan {n} preguntas."
+    },
+    "doneNew": {
+      "one": "Buen momento para abordar preguntas nuevas: aún queda {n}.",
+      "other": "Buen momento para abordar preguntas nuevas: aún quedan {n}."
+    },
+    "doneAllWhen": "Las próximas preguntas vuelven {when}. Ya recorriste todo el banco, así que sigue repasando para afianzarlo.",
+    "doneAll": "Ya recorriste todo el banco, así que sigue repasando para afianzarlo.",
+    "newPractice": "Nueva práctica",
+    "freshBtn": {
+      "one": "{n} pregunta nueva",
+      "other": "{n} preguntas nuevas"
+    }
+  },
+  "kpi": {
+    "masteredSub": "{pct} % del banco · {n} en curso",
+    "due": "Pendientes de repaso",
+    "tomorrowMore": "{n} más mañana",
+    "tomorrowNone": "nada para mañana",
+    "tomorrowCount": {
+      "one": "{n} pregunta mañana",
+      "other": "{n} preguntas mañana"
+    },
+    "allDone": "todo listo por hoy",
+    "avg": "Nota media",
+    "avgNone": "aún sin práctica escrita",
+    "avgLast": {
+      "one": "de tu última sesión",
+      "other": "de tus últimas {n} sesiones"
+    },
+    "deltaTitle": {
+      "one": "Comparado con la sesión anterior",
+      "other": "Comparado con las {n} sesiones anteriores"
+    },
+    "streak": "Racha",
+    "streakUnit": {
+      "one": "día",
+      "other": "días"
+    },
+    "streakToday": {
+      "one": "{n} respuesta hoy",
+      "other": "{n} respuestas hoy"
+    },
+    "streakTodayBest": {
+      "one": "{n} respuesta hoy · récord {best}",
+      "other": "{n} respuestas hoy · récord {best}"
+    },
+    "streakKeep": "responde hoy para mantenerla",
+    "streakStart": "empieza hoy",
+    "streakStartBest": "empieza hoy · récord {best}",
+    "flameTitle": "Ya respondiste hoy"
+  },
+  "weak": {
+    "title": "Puntos débiles",
+    "avg": "nota media <b class=\"{tone}\">{score}</b>",
+    "weak": "{n} débiles",
+    "learning": "{n} en curso",
+    "drill": "Practicar {n}",
+    "drillTitle": {
+      "one": "Practicar {n} pregunta, las más débiles primero",
+      "other": "Practicar {n} preguntas, las más débiles primero"
+    },
+    "noneTitle": "Sin puntos débiles",
+    "noneText": "Dominaste todas las preguntas que empezaste. Elige una categoría nueva para ampliar tu cobertura.",
+    "hard": "Preguntas difíciles",
+    "again": "Responder otra vez"
+  },
+  "activity": {
+    "title": "Actividad",
+    "answers": {
+      "one": "respuesta en 20 semanas",
+      "other": "respuestas en 20 semanas"
+    },
+    "activeDays": {
+      "one": "día activo",
+      "other": "días activos"
+    },
+    "bestStreak": {
+      "one": "día — mejor racha",
+      "other": "días — mejor racha"
+    },
+    "less": "Menos",
+    "more": "Más"
+  },
+  "heat": {
+    "aria": "Actividad por día",
+    "cell": {
+      "one": "{date}: {n} respuesta",
+      "other": "{date}: {n} respuestas"
+    },
+    "cellNone": "{date}: sin respuestas"
+  },
+  "level": {
+    "title": "Practicar el nivel {level}",
+    "mastered": "{mastered} / {total} dominadas",
+    "avg": "nota media {n}",
+    "notStarted": "sin empezar"
+  },
+  "cat": {
+    "title": "Practicar: {name}",
+    "progress": "{mastered} / {total} dominadas",
+    "progressAvg": "{mastered} / {total} dominadas · media {avg}",
+    "notStarted": {
+      "one": "{n} pregunta · sin empezar",
+      "other": "{n} preguntas · sin empezar"
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "title": "Wiederholung",
+  "subtitle": "Karteikarten mit verteilter Wiederholung: Je sicherer deine Antwort, desto seltener kommt die Frage zurück.",
+  "mode": {
+    "due": "Geplante Wiederholung",
+    "new": "Neue Karten",
+    "favorites": "Favoriten",
+    "retry": "Fehler korrigieren"
+  },
+  "grade": {
+    "no": "Vergessen",
+    "maybe": "Unsicher",
+    "yes": "Gewusst"
+  },
+  "boxHint": {
+    "0": "heute",
+    "1": "in 1 Tag",
+    "2": "in 3 Tagen",
+    "3": "in einer Woche",
+    "4": "in 16 Tagen",
+    "5": "in 35 Tagen"
+  },
+  "returnHint": {
+    "0": "kommt heute wieder",
+    "1": "kommt morgen wieder",
+    "2": "kommt in 3 Tagen wieder",
+    "3": "kommt in einer Woche wieder",
+    "4": "kommt in 16 Tagen wieder",
+    "5": "kommt in 35 Tagen wieder"
+  },
+  "start": {
+    "due": {
+      "label": "Heute fällig",
+      "ready": "Karten bereit zur Wiederholung",
+      "nextLater": "die nächsten Karten sind später heute fällig",
+      "nextTomorrow": "die nächsten Karten sind morgen fällig",
+      "nextDays": {
+        "one": "die nächsten Karten sind in {n} Tag fällig",
+        "other": "die nächsten Karten sind in {n} Tagen fällig"
+      },
+      "none": "sie erscheinen nach deinen ersten Antworten",
+      "action": "Wiederholen"
+    },
+    "new": {
+      "label": "Neue Karten",
+      "sub": "nach deinen Trainingsfiltern",
+      "subMore": "von {total} · nach deinen Trainingsfiltern",
+      "subNone": "du hast alles zu deinen Trainingsfiltern gelernt",
+      "action": "Neue Karten lernen"
+    },
+    "fav": {
+      "label": "Favoriten",
+      "sub": "in zufälliger Reihenfolge",
+      "subNone": "markiere Fragen mit einem Stern unter „{section}“",
+      "action": "Durchgehen"
+    },
+    "boxes": {
+      "title": "Verteilung nach Fach",
+      "note": "Gemeistert: {mastered} von {n} gelernten (Fach {box} und höher).",
+      "box": "Fach {n}",
+      "emptyTitle": "Noch nichts hier",
+      "emptyText": "Beantworte ein paar Fragen im Training oder beginne mit neuen Karten."
+    },
+    "keys": "<kbd>Space</kbd> Antwort zeigen · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> bewerten · <kbd>Ctrl Z</kbd> Bewertung rückgängig · <kbd>Esc</kbd> beenden"
+  },
+  "done": {
+    "headEmpty": "Der Stapel ist leer",
+    "headGreat": "Starke Leistung!",
+    "headDone": "Stapel abgeschlossen",
+    "headWork": "Da ist noch Luft nach oben",
+    "summary": {
+      "one": "{mode} · {n} Karte",
+      "other": "{mode} · {n} Karten"
+    },
+    "tallyYes": "Gewusst {n}",
+    "tallyMaybe": "Unsicher {n}",
+    "tallyNo": "Vergessen {n}",
+    "retryNote": "Karten, die du vergessen hast, kommen später heute zur Wiederholung zurück.",
+    "retry": "Fehler wiederholen ({n})",
+    "moreNew": "Weitere neue Karten",
+    "close": "Fertig",
+    "undo": "Letzte Bewertung rückgängig"
+  },
+  "card": {
+    "counter": "Karte {i} von {total}",
+    "progress": "Erledigte Karten",
+    "mini": "Gewusst · unsicher · vergessen",
+    "back": "Zurück",
+    "undoTitle": "Letzte Bewertung rückgängig machen (Ctrl+Z)",
+    "close": "Schließen",
+    "closeTitle": "Beenden (Esc)",
+    "isNew": "Neue Karte",
+    "seen": {
+      "one": "{n} Mal wiederholt · Fach {box}",
+      "other": "{n} Mal wiederholt · Fach {box}"
+    },
+    "answerLabel": "Musterantwort",
+    "gradeGroup": "Wie gut hast du die Antwort gewusst",
+    "show": "Antwort zeigen",
+    "practice": "Schriftlich antworten",
+    "hintShown": "Sei ehrlich: Davon hängt ab, wann die Karte wiederkommt.",
+    "hintHidden": "Rufe dir die Antwort im Kopf ab und öffne dann die Musterantwort."
+  },
+  "fav": {
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
+  "toast": {
+    "noCards": "Keine passenden Karten",
+    "undone": "Bewertung rückgängig gemacht"
+  }
+}

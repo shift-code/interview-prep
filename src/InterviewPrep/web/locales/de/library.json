@@ -1,0 +1,61 @@
+{
+  "title": "Fragen",
+  "subtitle": "Der gesamte Fragenkatalog mit Musterantworten. Suche in Fragen und Antworten.",
+  "search": {
+    "placeholder": "Fragen und Antworten durchsuchen",
+    "label": "Fragen und Antworten durchsuchen"
+  },
+  "filter": {
+    "category": "Thema",
+    "allCategories": "Alle Themen",
+    "status": "Status",
+    "level": "Level",
+    "reset": "Filter zurücksetzen"
+  },
+  "status": {
+    "all": "Jeder Status",
+    "new": "Neu",
+    "learning": "Im Lernen",
+    "weak": "Schwach",
+    "mastered": "Gemeistert",
+    "fav": "Favoriten"
+  },
+  "state": {
+    "new": "Neu",
+    "learning": "Im Lernen",
+    "weak": "Schwach",
+    "mastered": "Gemeistert"
+  },
+  "total": {
+    "all": {
+      "one": "{n} Frage",
+      "other": "{n} Fragen"
+    },
+    "of": {
+      "one": "{n} Frage von {total}",
+      "other": "{n} Fragen von {total}"
+    }
+  },
+  "fav": {
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
+  "answer": {
+    "region": "Musterantwort",
+    "practice": "Schriftlich antworten"
+  },
+  "empty": {
+    "favTitle": "Noch keine Favoriten",
+    "favText": "Markiere Fragen mit einem Stern, um dein eigenes Set für die Wiederholung zu erstellen.",
+    "noQuery": "Nichts gefunden für „{query}“",
+    "noFilters": "Keine Fragen passen zu den gewählten Filtern",
+    "hint": "Prüfe die Schreibweise oder versuche ein Synonym.",
+    "hintFilters": "Prüfe die Schreibweise, versuche ein Synonym oder setze die Filter zurück.",
+    "clearSearch": "Suche löschen"
+  },
+  "partial": "Nicht alle Wörter deiner Suche kommen gemeinsam vor, deshalb passen diese Fragen nur teilweise.",
+  "more": {
+    "show": "{n} weitere anzeigen",
+    "left": "von {n}"
+  }
+}

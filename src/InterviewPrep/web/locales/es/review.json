@@ -1,0 +1,112 @@
+{
+  "title": "Repaso",
+  "subtitle": "Tarjetas con repetición espaciada: cuanto más segura sea tu respuesta, con menos frecuencia vuelve la pregunta.",
+  "mode": {
+    "due": "Repaso programado",
+    "new": "Tarjetas nuevas",
+    "favorites": "Favoritas",
+    "retry": "Corrigiendo errores"
+  },
+  "grade": {
+    "no": "No la recuerdo",
+    "maybe": "Con dudas",
+    "yes": "La recuerdo"
+  },
+  "boxHint": {
+    "0": "hoy",
+    "1": "en 1 día",
+    "2": "en 3 días",
+    "3": "en una semana",
+    "4": "en 16 días",
+    "5": "en 35 días"
+  },
+  "returnHint": {
+    "0": "vuelve hoy",
+    "1": "vuelve mañana",
+    "2": "vuelve en 3 días",
+    "3": "vuelve en una semana",
+    "4": "vuelve en 16 días",
+    "5": "vuelve en 35 días"
+  },
+  "start": {
+    "due": {
+      "label": "Para hoy",
+      "ready": "tarjetas listas para repasar",
+      "nextLater": "las próximas tarjetas tocan más tarde hoy",
+      "nextTomorrow": "las próximas tarjetas tocan mañana",
+      "nextDays": {
+        "one": "las próximas tarjetas tocan en {n} día",
+        "other": "las próximas tarjetas tocan en {n} días"
+      },
+      "none": "aparecerán tras tus primeras respuestas",
+      "action": "Repasar"
+    },
+    "new": {
+      "label": "Tarjetas nuevas",
+      "sub": "según tus filtros de práctica",
+      "subMore": "de {total} · según tus filtros de práctica",
+      "subNone": "ya estudiaste todo lo que cumple tus filtros de práctica",
+      "action": "Estudiar tarjetas nuevas"
+    },
+    "fav": {
+      "label": "Favoritas",
+      "sub": "en orden aleatorio",
+      "subNone": "marca preguntas con una estrella en «{section}»",
+      "action": "Recorrer"
+    },
+    "boxes": {
+      "title": "Distribución por caja",
+      "note": "Dominadas: {mastered} de {n} estudiadas (caja {box} y superiores).",
+      "box": "Caja {n}",
+      "emptyTitle": "Aún no hay nada aquí",
+      "emptyText": "Responde algunas preguntas en la práctica o empieza con tarjetas nuevas."
+    },
+    "keys": "<kbd>Space</kbd> mostrar respuesta · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> valorar · <kbd>Ctrl Z</kbd> deshacer valoración · <kbd>Esc</kbd> salir"
+  },
+  "done": {
+    "headEmpty": "El mazo está vacío",
+    "headGreat": "¡Buen trabajo!",
+    "headDone": "Mazo completado",
+    "headWork": "Hay margen de mejora",
+    "summary": {
+      "one": "{mode} · {n} tarjeta",
+      "other": "{mode} · {n} tarjetas"
+    },
+    "tallyYes": "Recordadas {n}",
+    "tallyMaybe": "Dudosas {n}",
+    "tallyNo": "No recordadas {n}",
+    "retryNote": "Las tarjetas que no recordaste volverán al repaso más tarde hoy.",
+    "retry": "Repasar errores ({n})",
+    "moreNew": "Más tarjetas nuevas",
+    "close": "Listo",
+    "undo": "Deshacer última valoración"
+  },
+  "card": {
+    "counter": "Tarjeta {i} de {total}",
+    "progress": "Tarjetas completadas",
+    "mini": "Recordadas · dudosas · no recordadas",
+    "back": "Atrás",
+    "undoTitle": "Deshacer última valoración (Ctrl+Z)",
+    "close": "Cerrar",
+    "closeTitle": "Terminar (Esc)",
+    "isNew": "Tarjeta nueva",
+    "seen": {
+      "one": "Repasada {n} vez · caja {box}",
+      "other": "Repasada {n} veces · caja {box}"
+    },
+    "answerLabel": "Respuesta modelo",
+    "gradeGroup": "Qué tan bien recordaste la respuesta",
+    "show": "Mostrar respuesta",
+    "practice": "Responder por escrito",
+    "hintShown": "Responde con sinceridad: de eso depende cuándo vuelve la tarjeta.",
+    "hintHidden": "Recuerda la respuesta mentalmente y luego abre la respuesta modelo."
+  },
+  "fav": {
+    "add": "Añadir a favoritas",
+    "remove": "Quitar de favoritas"
+  },
+  "toast": {
+    "noCards": "No hay tarjetas que coincidan",
+    "undone": "Valoración deshecha"
+  }
+}

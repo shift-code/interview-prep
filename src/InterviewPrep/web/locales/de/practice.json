@@ -1,0 +1,149 @@
+{
+  "setup": {
+    "title": "Training",
+    "lead": "Antworte in eigenen Worten wie in einem echten Interview und vergleiche mit der Musterantwort.",
+    "quickStart": "Schnellstart",
+    "quickStartHint": "verwendet die unten gewählten Themen und Level",
+    "custom": "Eigene Sitzung",
+    "directions": "Themen",
+    "directionsSelected": "{n} gewählt",
+    "directionsAllLabel": "alle",
+    "allDirections": "Alle Themen",
+    "levels": "Level und Erfahrung",
+    "size": "Fragen pro Sitzung",
+    "order": "Reihenfolge",
+    "start": "Starten",
+    "noteCount": { "one": "{n} Frage", "other": "{n} Fragen" },
+    "noteRest": "von {pool} verfügbaren · {fresh} neu",
+    "noteEmpty": "Keine Fragen für die gewählten Themen und Level",
+    "noteNoNew": "Keine neuen Fragen mehr — wähle eine andere Reihenfolge"
+  },
+  "order": {
+    "weak": "Schwächste zuerst",
+    "new": "Nur neue",
+    "random": "Zufällig"
+  },
+  "preset": {
+    "warmup": {
+      "title": "Schnelles Aufwärmen",
+      "sub": { "one": "{n} Frage, schwächste zuerst", "other": "{n} Fragen, schwächste zuerst" }
+    },
+    "fresh": {
+      "title": "Neue Fragen",
+      "sub": { "one": "{n} noch unbeantwortet", "other": "{n} noch unbeantwortet" }
+    },
+    "mistakes": {
+      "title": "Fehler korrigieren",
+      "sub": "Nur schwache und unsichere"
+    },
+    "marathon": {
+      "title": "Marathon",
+      "sub": { "one": "{n} Frage, gemischt", "other": "{n} Fragen, gemischt" }
+    },
+    "count": "{n} von {total}",
+    "none": "keine Fragen"
+  },
+  "engine": {
+    "claude": "Geprüft von: Claude",
+    "claudeModel": "Geprüft von: Claude · {model}",
+    "offline": "Geprüft von: Offline-Analyse",
+    "offlineTitle": "Deine Antwort wird mit den Schlüsselbegriffen der Musterantwort verglichen"
+  },
+  "header": {
+    "position": "Frage <b>{cur}</b> von {total}",
+    "single": "Einzelfrage",
+    "retry": "Schwache erneut",
+    "timerTitle": "Zeit für diese Frage",
+    "finish": "Beenden",
+    "finishTitleSummary": "Beenden und Zusammenfassung zeigen",
+    "finishTitleSetup": "Zurück zur Einrichtung",
+    "confirmLabel": "Bestätigung",
+    "confirmDraft": "Dein Antwortentwurf wird nicht geprüft.",
+    "confirmDraftSaved": "Dein Antwortentwurf wird nicht geprüft. Bereits gegebene Antworten bleiben gespeichert.",
+    "keep": "Weiter",
+    "confirmFinish": "Beenden"
+  },
+  "card": {
+    "statusNew": "Neu",
+    "statusWeak": "Schwachstelle",
+    "statusMastered": "Gemeistert",
+    "statusLearning": "Im Lernen",
+    "bestTitle": "Beste Bewertung",
+    "best": "Bestwert {n}"
+  },
+  "answer": {
+    "label": "Deine Antwort",
+    "placeholder": "Deine Antwort… Erkläre in eigenen Worten: was es ist, wie es funktioniert, wann man es einsetzt.",
+    "words": { "one": "{n} Wort", "other": "{n} Wörter" },
+    "hintEmpty": "Aufbau: was es ist → wie es funktioniert → wann man es einsetzt, ein Beispiel",
+    "hintShort": "Etwas kurz — ergänze, wie es funktioniert und warum",
+    "hintOk": "Eine gute Länge für eine mündliche Antwort",
+    "hintLong": "Ausführlich — achte darauf, dass der Kerngedanke zuerst kommt",
+    "giveUp": "Weiß ich nicht",
+    "giveUpTitle": "Musterantwort ohne Prüfung anzeigen",
+    "submit": "Prüfen",
+    "tooShort": "Schreibe mindestens ein paar Sätze oder klicke auf „Weiß ich nicht“"
+  },
+  "checking": {
+    "claude": "Claude analysiert deine Antwort…",
+    "offline": "Deine Antwort wird analysiert…",
+    "seconds": "{n} s",
+    "skip": "Nicht warten — Offline-Analyse"
+  },
+  "result": {
+    "checkedClaude": "Geprüft von Claude",
+    "checkedOffline": "Offline-Analyse",
+    "overridden": "Manuell als richtig markiert",
+    "noAnswer": "Keine Antwort",
+    "overriddenSummary": "Du hast diese Antwort als richtig markiert — die Frage kommt später zur Wiederholung zurück.",
+    "noteFallback": "Claude ist nicht verfügbar: {reason}. Deine Antwort wurde per Offline-Analyse der Schlüsselbegriffe bewertet — die Bewertung kann ungenauer sein.",
+    "noteSkipped": "Die Prüfung durch Claude wurde abgebrochen — stattdessen wurde die Offline-Analyse der Schlüsselbegriffe verwendet.",
+    "noteOffline": "Die Offline-Analyse sucht nach den Schlüsselbegriffen der Musterantwort. Wenn du dasselbe mit anderen Worten gesagt hast, klicke auf „Meine Antwort ist richtig“.",
+    "covered": "Abgedeckt",
+    "coveredAi": "Das ist richtig",
+    "coveredNone": "Keine Schlüsselbegriffe genannt",
+    "missing": "Fehlt",
+    "missingNone": "Alle wichtigen Punkte sind abgedeckt",
+    "mistakes": "Fehler und Ungenauigkeiten",
+    "compare": "Vergleich mit der Musterantwort",
+    "reference": "Musterantwort",
+    "viewSide": "Nebeneinander",
+    "viewRef": "Nur Muster",
+    "yourAnswer": "Deine Antwort",
+    "referenceShort": "Muster",
+    "wordsTime": "{words} · {time}",
+    "legendWord": "Wort",
+    "legendOk": "Begriff steht in deiner Antwort",
+    "legendMiss": "Begriff fehlt",
+    "legendHit": "entspricht dem Muster",
+    "override": "Meine Antwort ist richtig",
+    "overrideTitle": "Wenn die Analyse falsch lag und deine Antwort richtig war",
+    "overrideToast": "Antwort als richtig markiert",
+    "toSummary": "Zur Zusammenfassung",
+    "next": "Nächste Frage"
+  },
+  "summary": {
+    "headlineStrong": "Hervorragende Sitzung",
+    "headlineGood": "Guter Fortschritt",
+    "headlineWeak": "Da ist noch Luft nach oben",
+    "lineFull": {
+      "one": "{n} Frage · Zeit {total} · Ø {avg} pro Frage",
+      "other": "{n} Fragen · Zeit {total} · Ø {avg} pro Frage"
+    },
+    "lineEarly": "Vorzeitig beendet · {done} von {all} beantwortet · Zeit {total} · Ø {avg} pro Frage",
+    "tallyStrong": { "one": "<b>{n}</b> stark", "other": "<b>{n}</b> stark" },
+    "tallyPartial": { "one": "<b>{n}</b> teilweise", "other": "<b>{n}</b> teilweise" },
+    "tallyWeak": { "one": "<b>{n}</b> schwach", "other": "<b>{n}</b> schwach" },
+    "review": "Antworten im Überblick",
+    "reviewHint": "klicke auf eine Frage, um sie aufzuklappen",
+    "wasMissing": "Es fehlte",
+    "retry": "Schwache wiederholen ({n})",
+    "same": "Nochmal dasselbe",
+    "again": "Neues Training"
+  },
+  "toast": {
+    "notFound": "Frage nicht gefunden",
+    "noQuestions": "Keine Fragen passen zu den gewählten Filtern",
+    "needLevel": "Mindestens ein Level ist erforderlich"
+  }
+}

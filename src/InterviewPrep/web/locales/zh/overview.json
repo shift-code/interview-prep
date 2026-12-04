@@ -1,0 +1,173 @@
+{
+  "title": "概览",
+  "count": {
+    "questions": {
+      "other": "{n}道题"
+    },
+    "categories": {
+      "other": "{n}个分类"
+    },
+    "levels": {
+      "other": "{n}个级别"
+    }
+  },
+  "head": {
+    "firstRun": "{questions} · {categories} · {levels}",
+    "main": "{questions} · {categories} · 已开始{started}道"
+  },
+  "status": {
+    "mastered": "已掌握",
+    "learning": "学习中",
+    "weak": "薄弱",
+    "new": "新题"
+  },
+  "key": {
+    "mastered": "已掌握",
+    "learning": "学习中",
+    "weak": "薄弱"
+  },
+  "stack": {
+    "tip": "已掌握 {mastered} · 学习中 {learning} · 薄弱 {weak} · 新题 {fresh}"
+  },
+  "when": {
+    "today": "今天",
+    "tomorrow": "明天",
+    "dayAfter": "后天",
+    "inDays": {
+      "other": "{n}天后"
+    }
+  },
+  "welcome": {
+    "title": "系统地准备你的面试",
+    "text": "像真实面试那样用自己的话回答问题。你的答案会与参考答案的关键概念比对，间隔重复会在你快要忘记时让题目再次出现。",
+    "start": "开始练习",
+    "quick": "快速开始 · 5 道题",
+    "quickTitle": "从实习生和初级级别中随机抽取 5 道题",
+    "browse": "浏览题库",
+    "levels": "该从哪个级别开始"
+  },
+  "steps": {
+    "pick": {
+      "title": "选择分类和级别",
+      "text": "从实习生到高级，题目按经验分组"
+    },
+    "answer": {
+      "title": "书面作答",
+      "text": "你会得到分数、已涵盖和遗漏的概念，以及参考答案"
+    },
+    "repeat": {
+      "title": "按计划复习",
+      "text": "连续几次有把握地答对后，题目即视为已掌握"
+    }
+  },
+  "categories": "分类",
+  "levels": "级别",
+  "next": {
+    "eyebrow": "接下来",
+    "ringTitle": "已掌握 {mastered}/{total}",
+    "ringLabel": "已掌握",
+    "dueTitle": {
+      "other": "{n}道题待复习"
+    },
+    "dueWeak": {
+      "other": "其中{n}道较薄弱，值得优先关注。复习只需几分钟。"
+    },
+    "dueText": "这些题目已到间隔重复的复习时间。趁答案还没淡忘，赶紧复习吧。",
+    "reviewCards": "用闪卡复习",
+    "answerWritten": "书面作答",
+    "doneTitle": "今天的复习已完成",
+    "doneNewWhen": {
+      "other": "下一批题目将在{when}再次出现。现在正适合学新题：还有{n}道题等着你。"
+    },
+    "doneNew": {
+      "other": "现在正适合学新题：还有{n}道题等着你。"
+    },
+    "doneAllWhen": "下一批题目将在{when}再次出现。你已经过完整个题库，继续复习来巩固吧。",
+    "doneAll": "你已经过完整个题库，继续复习来巩固吧。",
+    "newPractice": "新的练习",
+    "freshBtn": {
+      "other": "{n}道新题"
+    }
+  },
+  "kpi": {
+    "masteredSub": "占题库 {pct}% · {n}道学习中",
+    "due": "待复习",
+    "tomorrowMore": "明天还有{n}道",
+    "tomorrowNone": "明天没有",
+    "tomorrowCount": {
+      "other": "明天{n}道题"
+    },
+    "allDone": "今天已全部完成",
+    "avg": "平均分",
+    "avgNone": "还没有书面练习",
+    "avgLast": {
+      "other": "最近{n}次练习"
+    },
+    "deltaTitle": {
+      "other": "与之前{n}次练习相比"
+    },
+    "streak": "连续天数",
+    "streakUnit": {
+      "other": "天"
+    },
+    "streakToday": {
+      "other": "今天回答了{n}次"
+    },
+    "streakTodayBest": {
+      "other": "今天回答了{n}次 · 最长 {best}"
+    },
+    "streakKeep": "今天作答即可保持连续",
+    "streakStart": "今天开始",
+    "streakStartBest": "今天开始 · 最长 {best}",
+    "flameTitle": "你今天已经作答过了"
+  },
+  "weak": {
+    "title": "薄弱点",
+    "avg": "平均分 <b class=\"{tone}\">{score}</b>",
+    "weak": "{n}道薄弱",
+    "learning": "{n}道学习中",
+    "drill": "练习{n}道",
+    "drillTitle": {
+      "other": "练习{n}道题，薄弱优先"
+    },
+    "noneTitle": "没有薄弱点",
+    "noneText": "你开始的每道题都已掌握。选一个新分类来扩大覆盖范围吧。",
+    "hard": "难题",
+    "again": "再答一次"
+  },
+  "activity": {
+    "title": "学习记录",
+    "answers": {
+      "other": "次回答（近 20 周）"
+    },
+    "activeDays": {
+      "other": "个活跃日"
+    },
+    "bestStreak": {
+      "other": "天 — 最长连续"
+    },
+    "less": "少",
+    "more": "多"
+  },
+  "heat": {
+    "aria": "每日学习情况",
+    "cell": {
+      "other": "{date}：{n}次回答"
+    },
+    "cellNone": "{date}：没有回答"
+  },
+  "level": {
+    "title": "练习{level}级别",
+    "mastered": "已掌握 {mastered}/{total}",
+    "avg": "平均分 {n}",
+    "notStarted": "未开始"
+  },
+  "cat": {
+    "title": "练习：{name}",
+    "progress": "已掌握 {mastered}/{total}",
+    "progressAvg": "已掌握 {mastered}/{total} · 平均 {avg}",
+    "notStarted": {
+      "other": "{n}道题 · 未开始"
+    }
+  }
+}

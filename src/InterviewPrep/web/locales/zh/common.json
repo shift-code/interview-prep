@@ -1,0 +1,98 @@
+{
+  "app": {
+    "tagline": "面试题练习",
+    "loading": "正在加载题目…",
+    "skip": "跳到主要内容",
+    "navLabel": "导航",
+    "title": "{page} — Interview Prep",
+    "loadFailed": "无法加载题目：{message}"
+  },
+  "nav": {
+    "overview": "概览",
+    "practice": "练习",
+    "review": "复习",
+    "library": "题库",
+    "progress": "进度",
+    "settings": "设置",
+    "groupLearn": "学习",
+    "groupBase": "知识库",
+    "dueTitle": "待复习"
+  },
+  "side": {
+    "streak": {
+      "other": "已连续学习{n}天"
+    },
+    "streakStart": "今天开始连续学习",
+    "activity": "最近 7 天的学习情况",
+    "themeLight": "浅色主题",
+    "themeDark": "深色主题",
+    "themeToLight": "切换到浅色主题",
+    "themeToDark": "切换到深色主题"
+  },
+  "count": {
+    "questions": {
+      "other": "{n}道题"
+    },
+    "days": {
+      "other": "{n}天"
+    },
+    "answers": {
+      "other": "{n}次回答"
+    },
+    "minutes": {
+      "other": "{n}分钟"
+    }
+  },
+  "level": {
+    "0": {
+      "name": "实习生",
+      "exp": "无经验，实习"
+    },
+    "1": {
+      "name": "初级",
+      "exp": "1 年以内"
+    },
+    "2": {
+      "name": "中级",
+      "exp": "1–3 年"
+    },
+    "3": {
+      "name": "高级",
+      "exp": "3 年以上"
+    }
+  },
+  "err": {
+    "badQuestionFile": "题目文件已损坏：{id}",
+    "badIndex": "分类列表无效（index.json）",
+    "storageUnavailable": "存储不可用",
+    "importCorrupt": "文件已损坏或不是 JSON 格式",
+    "importUnsupported": "不支持的文件格式",
+    "importSaveFailed": "无法保存导入的进度：存储不可用或已满"
+  },
+  "host": {
+    "hostOnly": "仅桌面应用中可用",
+    "timeout": "应用未能及时响应，请重试。",
+    "cancelled": "请求已取消",
+    "invalidRequest": "无效的请求",
+    "emptyAnswer": "答案为空，无法评分",
+    "answerTooLong": "答案过长（超过 {max} 个字符）",
+    "noKey": "尚未设置 API 密钥，请在“设置”中添加。",
+    "invalidKey": "API 密钥无效",
+    "forbidden": "此密钥无权访问该模型",
+    "modelUnavailable": "此密钥无法使用模型 {model}",
+    "noCredit": "Anthropic 账户余额不足",
+    "rateLimit": "请求过于频繁，请一分钟后重试",
+    "overloaded": "Claude 目前负载过高，请稍后重试",
+    "serviceUnavailable": "Anthropic 服务暂时不可用，请稍后重试",
+    "apiError": "API 错误：{detail}",
+    "network": "无法连接到 Anthropic 服务器，请检查网络连接或代理设置。",
+    "refusal": "Claude 拒绝评分此答案",
+    "truncated": "模型的回复被截断，请重试",
+    "badFormat": "Claude 返回的回复格式异常，请重试",
+    "badKeyFormat": "密钥包含无效字符，请从 Anthropic 控制台重新复制。",
+    "keySaveFailed": "无法将密钥保存到磁盘：{detail}",
+    "internal": "应用内部错误：{detail}",
+    "unknownCommand": "未知命令：{type}",
+    "unknown": "未知错误"
+  }
+}

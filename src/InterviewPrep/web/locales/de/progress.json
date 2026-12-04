@@ -1,0 +1,113 @@
+{
+  "title": "Fortschritt",
+  "subtitle": "„Gemeistert“ heißt: Eine Frage wurde mehrmals hintereinander sicher beantwortet und kommt nur noch selten zur Wiederholung.",
+  "when": {
+    "today": "Heute, {time}",
+    "yesterday": "Gestern, {time}",
+    "dateTime": "{date}, {time}"
+  },
+  "empty": {
+    "title": "Hier erscheint dein Fortschritt",
+    "text": "Nach dem ersten Training siehst du Bewertungsverlauf, Genauigkeit pro Kategorie und deinen Wiederholungsplan.",
+    "waiting": {
+      "one": "{n} Frage wartet auf dich.",
+      "other": "{n} Fragen warten auf dich."
+    },
+    "start": "Training starten"
+  },
+  "kpi": {
+    "masteredSub": "{mastered} von {total}",
+    "started": "Begonnen",
+    "attempts": {
+      "one": "{n} Versuch insgesamt",
+      "other": "{n} Versuche insgesamt"
+    },
+    "avg": "Ø Bewertung",
+    "avgNone": "noch kein schriftliches Training",
+    "best": "beste Sitzung — {n}",
+    "sessions": "Sitzungen",
+    "activeDays": {
+      "one": "{n} aktiver Tag",
+      "other": "{n} aktive Tage"
+    }
+  },
+  "chart": {
+    "title": "Bewertungsverlauf",
+    "aria": "Durchschnittliche Bewertung pro Sitzung",
+    "sessions": {
+      "one": "{n} Sitzung",
+      "other": "{n} Sitzungen"
+    },
+    "lastSessions": {
+      "one": "Letzte Sitzung",
+      "other": "Letzte {n} Sitzungen"
+    },
+    "keyScore": "Sitzungsbewertung",
+    "keyAvg": "Ø der letzten 5 Sitzungen",
+    "noteOne": "Die Trendlinie erscheint nach deiner nächsten Sitzung.",
+    "empty": "Noch kein schriftliches Training — Karteikarten zählen nicht zur Bewertung.",
+    "dot": {
+      "one": "{when}: {score} · {n} Frage",
+      "other": "{when}: {score} · {n} Fragen"
+    }
+  },
+  "status": {
+    "title": "Fragenstatus"
+  },
+  "forecast": {
+    "title": "Wiederholungen diese Woche",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "col": {
+      "one": "{label}: {n} Frage",
+      "other": "{label}: {n} Fragen"
+    },
+    "total": {
+      "one": "{n} Frage in den nächsten 7 Tagen",
+      "other": "{n} Fragen in den nächsten 7 Tagen"
+    },
+    "none": "Diese Woche sind keine Wiederholungen fällig"
+  },
+  "acc": {
+    "title": "Genauigkeit pro Kategorie",
+    "answers": {
+      "one": "{n} Antwort",
+      "other": "{n} Antworten"
+    },
+    "drill": "Schwache und unsichere Fragen üben",
+    "allMastered": "Alle beantworteten Fragen sind gemeistert",
+    "empty": "Noch keine schriftlichen Antworten"
+  },
+  "table": {
+    "total": "Gesamt",
+    "started": "Begonnen",
+    "avg": "Ø Note",
+    "avgTitle": "Durchschnitt der letzten Bewertungen aller schriftlich beantworteten Fragen",
+    "progress": "Fortschritt"
+  },
+  "byLevel": {
+    "title": "Nach Level",
+    "first": "Level",
+    "drill": "Level {level} trainieren"
+  },
+  "byCat": {
+    "title": "Nach Kategorie",
+    "first": "Kategorie",
+    "drill": "Training: {name}"
+  },
+  "history": {
+    "title": "Trainingsverlauf",
+    "date": "Datum",
+    "cats": "Kategorien",
+    "levels": "Level",
+    "size": "Fragen",
+    "score": "Bewertung",
+    "engine": "Geprüft von",
+    "allCats": "Alle Kategorien",
+    "andMore": "{names} und {n} weitere",
+    "allLevels": "Alle",
+    "offline": "Offline",
+    "more": "Mehr anzeigen",
+    "empty": "Noch keine Trainingssitzungen"
+  }
+}

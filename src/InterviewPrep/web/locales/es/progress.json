@@ -1,0 +1,113 @@
+{
+  "title": "Progreso",
+  "subtitle": "«Dominada» significa que respondiste una pregunta con seguridad varias veces seguidas y pasó a repaso espaciado.",
+  "when": {
+    "today": "Hoy, {time}",
+    "yesterday": "Ayer, {time}",
+    "dateTime": "{date}, {time}"
+  },
+  "empty": {
+    "title": "Aquí aparecerá tu progreso",
+    "text": "Después de tu primera práctica verás la evolución de tus notas, la precisión por categoría y tu calendario de repasos.",
+    "waiting": {
+      "one": "Te espera {n} pregunta.",
+      "other": "Te esperan {n} preguntas."
+    },
+    "start": "Empezar práctica"
+  },
+  "kpi": {
+    "masteredSub": "{mastered} de {total}",
+    "started": "Empezadas",
+    "attempts": {
+      "one": "{n} intento en total",
+      "other": "{n} intentos en total"
+    },
+    "avg": "Nota media",
+    "avgNone": "aún sin práctica escrita",
+    "best": "mejor sesión — {n}",
+    "sessions": "Sesiones",
+    "activeDays": {
+      "one": "{n} día activo",
+      "other": "{n} días activos"
+    }
+  },
+  "chart": {
+    "title": "Evolución de la nota",
+    "aria": "Nota media por sesión",
+    "sessions": {
+      "one": "{n} sesión",
+      "other": "{n} sesiones"
+    },
+    "lastSessions": {
+      "one": "Última sesión",
+      "other": "Últimas {n} sesiones"
+    },
+    "keyScore": "nota de la sesión",
+    "keyAvg": "media de 5 sesiones",
+    "noteOne": "La línea de tendencia aparecerá después de tu próxima sesión.",
+    "empty": "Aún no hay práctica escrita: el repaso con tarjetas no cuenta para la nota.",
+    "dot": {
+      "one": "{when}: {score} · {n} pregunta",
+      "other": "{when}: {score} · {n} preguntas"
+    }
+  },
+  "status": {
+    "title": "Estado de las preguntas"
+  },
+  "forecast": {
+    "title": "Repasos de esta semana",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "col": {
+      "one": "{label}: {n} pregunta",
+      "other": "{label}: {n} preguntas"
+    },
+    "total": {
+      "one": "{n} pregunta en los próximos 7 días",
+      "other": "{n} preguntas en los próximos 7 días"
+    },
+    "none": "No hay repasos pendientes esta semana"
+  },
+  "acc": {
+    "title": "Precisión por categoría",
+    "answers": {
+      "one": "{n} respuesta",
+      "other": "{n} respuestas"
+    },
+    "drill": "Practicar preguntas débiles e inestables",
+    "allMastered": "Todas las preguntas respondidas están dominadas",
+    "empty": "Aún no hay respuestas escritas"
+  },
+  "table": {
+    "total": "Total",
+    "started": "Empezadas",
+    "avg": "Nota media",
+    "avgTitle": "Última nota media de las preguntas que respondiste por escrito",
+    "progress": "Progreso"
+  },
+  "byLevel": {
+    "title": "Por nivel",
+    "first": "Nivel",
+    "drill": "Practicar el nivel {level}"
+  },
+  "byCat": {
+    "title": "Por categoría",
+    "first": "Categoría",
+    "drill": "Practicar: {name}"
+  },
+  "history": {
+    "title": "Historial de prácticas",
+    "date": "Fecha",
+    "cats": "Categorías",
+    "levels": "Niveles",
+    "size": "Preguntas",
+    "score": "Nota",
+    "engine": "Evalúa",
+    "allCats": "Todas las categorías",
+    "andMore": "{names} y {n} más",
+    "allLevels": "Todos",
+    "offline": "Sin conexión",
+    "more": "Mostrar más",
+    "empty": "Aún no hay sesiones de práctica"
+  }
+}

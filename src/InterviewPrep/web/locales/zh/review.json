@@ -1,0 +1,109 @@
+{
+  "title": "复习",
+  "subtitle": "间隔重复闪卡：你回答得越有把握，题目出现得越少。",
+  "mode": {
+    "due": "计划复习",
+    "new": "新卡片",
+    "favorites": "收藏",
+    "retry": "纠正错误"
+  },
+  "grade": {
+    "no": "不记得",
+    "maybe": "不确定",
+    "yes": "记得"
+  },
+  "boxHint": {
+    "0": "今天",
+    "1": "1 天后",
+    "2": "3 天后",
+    "3": "1 周后",
+    "4": "16 天后",
+    "5": "35 天后"
+  },
+  "returnHint": {
+    "0": "今天再次出现",
+    "1": "明天再次出现",
+    "2": "3 天后再次出现",
+    "3": "1 周后再次出现",
+    "4": "16 天后再次出现",
+    "5": "35 天后再次出现"
+  },
+  "start": {
+    "due": {
+      "label": "今日待复习",
+      "ready": "张卡片可以复习",
+      "nextLater": "下一批卡片将在今天稍后到期",
+      "nextTomorrow": "下一批卡片将在明天到期",
+      "nextDays": {
+        "other": "下一批卡片将在{n}天后到期"
+      },
+      "none": "回答第一批题目后会出现在这里",
+      "action": "开始复习"
+    },
+    "new": {
+      "label": "新卡片",
+      "sub": "按你的练习筛选条件",
+      "subMore": "共{total}张 · 按你的练习筛选条件",
+      "subNone": "符合练习筛选条件的题目你都学过了",
+      "action": "学习新卡片"
+    },
+    "fav": {
+      "label": "收藏",
+      "sub": "随机顺序",
+      "subNone": "在“{section}”中给题目加星标",
+      "action": "过一遍"
+    },
+    "boxes": {
+      "title": "按盒子分布",
+      "note": "已掌握：已学{n}张中的{mastered}张（第{box}盒及以上）。",
+      "box": "第{n}盒",
+      "emptyTitle": "这里还没有内容",
+      "emptyText": "先在练习中回答几道题，或从新卡片开始。"
+    },
+    "keys": "<kbd>Space</kbd> 显示答案 · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 评分 · <kbd>Ctrl Z</kbd> 撤销评分 · <kbd>Esc</kbd> 退出"
+  },
+  "done": {
+    "headEmpty": "牌组是空的",
+    "headGreat": "太棒了！",
+    "headDone": "牌组已完成",
+    "headWork": "还有提升空间",
+    "summary": {
+      "other": "{mode} · {n}张卡片"
+    },
+    "tallyYes": "记得 {n}",
+    "tallyMaybe": "不确定 {n}",
+    "tallyNo": "不记得 {n}",
+    "retryNote": "没记住的卡片会在今天稍后再次出现。",
+    "retry": "复习错题（{n}）",
+    "moreNew": "更多新卡片",
+    "close": "完成",
+    "undo": "撤销上次评分"
+  },
+  "card": {
+    "counter": "第 {i} 张，共 {total} 张",
+    "progress": "已完成的卡片",
+    "mini": "记得 · 不确定 · 不记得",
+    "back": "返回",
+    "undoTitle": "撤销上次评分（Ctrl+Z）",
+    "close": "关闭",
+    "closeTitle": "结束（Esc）",
+    "isNew": "新卡片",
+    "seen": {
+      "other": "已复习{n}次 · 第{box}盒"
+    },
+    "answerLabel": "参考答案",
+    "gradeGroup": "你对答案记得多牢",
+    "show": "显示答案",
+    "practice": "书面作答",
+    "hintShown": "请如实评分：这决定卡片何时再次出现。",
+    "hintHidden": "先在脑中回忆答案，再打开参考答案。"
+  },
+  "fav": {
+    "add": "加入收藏",
+    "remove": "取消收藏"
+  },
+  "toast": {
+    "noCards": "没有符合条件的卡片",
+    "undone": "已撤销评分"
+  }
+}

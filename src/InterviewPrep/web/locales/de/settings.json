@@ -1,0 +1,165 @@
+{
+  "title": "Einstellungen",
+  "subtitle": "Darstellung, Sprache, Antwortprüfung und deine Daten.",
+  "theme": {
+    "title": "Design",
+    "desc": "Wie die Oberfläche aussieht. „System“ folgt dem Design deines Betriebssystems.",
+    "label": "Design",
+    "system": "System",
+    "dark": "Dunkel",
+    "light": "Hell"
+  },
+  "lang": {
+    "title": "Sprache",
+    "desc": "Oberflächensprache und Fragensprache werden getrennt gewählt.",
+    "uiLabel": "Oberflächensprache",
+    "uiAuto": "System",
+    "contentLabel": "Fragensprache",
+    "contentAuto": "Wie Oberfläche",
+    "hint": "Das Feedback von Claude wird in der Oberflächensprache verfasst. Bei den Fragen wählt „{auto}“ den Fragenkatalog, der zur Oberflächensprache passt. Die App lädt nach der Auswahl neu; dein Fortschritt hängt nicht von der Sprache ab."
+  },
+  "engine": {
+    "title": "Antwortprüfung",
+    "desc": "Wie schriftliche Antworten im Training analysiert werden.",
+    "label": "Prüfmethode",
+    "autoTitle": "Claude, wenn verbunden",
+    "autoDesc": "Ausführliches Feedback: was richtig ist, was fehlt, Fehler. Erfordert einen Anthropic-API-Schlüssel; Anfragen werden zu API-Preisen abgerechnet. Fällt das Netzwerk aus, übernimmt automatisch die Offline-Analyse.",
+    "offlineTitle": "Nur Offline-Analyse",
+    "offlineDesc": "Sofort und kostenlos, ohne Internet. Vergleicht deine Antwort mit den Schlüsselbegriffen der Musterantwort."
+  },
+  "ai": {
+    "browserTitle": "Im Browser nicht verfügbar",
+    "browserText": "Die Prüfung mit Claude funktioniert nur in der Desktop-App: Der Schlüssel wird vom nativen Teil der App gespeichert und verwendet. Hier werden Antworten per Offline-Analyse geprüft.",
+    "checking": "Verbindung wird geprüft…",
+    "connectedEnv": "Schlüssel verbunden · Modell <b>{model}</b> · aus der Umgebungsvariable ANTHROPIC_API_KEY",
+    "connectedSaved": "Schlüssel verbunden · Modell <b>{model}</b> · in der App gespeichert",
+    "notSet": "Kein Schlüssel hinterlegt",
+    "noKeyNote": "Solange kein Schlüssel hinterlegt ist, werden Antworten per Offline-Analyse geprüft.",
+    "offlineNote": "Ein Schlüssel ist gespeichert, wird aber nicht verwendet: Offline-Analyse ist ausgewählt.",
+    "test": "Verbindung testen",
+    "testing": "Test läuft…",
+    "testOk": "Claude ist erreichbar · {time}",
+    "testFail": "Claude ist nicht erreichbar: {error}"
+  },
+  "key": {
+    "label": "Anthropic-API-Schlüssel",
+    "labelReplace": "Schlüssel ersetzen",
+    "placeholder": "sk-ant-…",
+    "show": "Schlüssel anzeigen",
+    "hide": "Schlüssel verbergen",
+    "save": "Speichern",
+    "remove": "Schlüssel entfernen",
+    "removeAsk": "Schlüssel entfernen?",
+    "removeConfirm": "Entfernen",
+    "cancel": "Abbrechen",
+    "helpDpapi": "Der Schlüssel wird vor dem Speichern geprüft und nur auf diesem Computer gespeichert, verschlüsselt mit Windows DPAPI. Er wird nie zurück an die Oberfläche gesendet. Einen Schlüssel erhältst du unter console.anthropic.com → API Keys.",
+    "helpFile": "Der Schlüssel wird vor dem Speichern geprüft und nur auf diesem Computer gespeichert, in einer Datei, die nur dein Benutzerkonto lesen kann. Die Datei ist nicht mit dem Schlüsselbund des Betriebssystems verschlüsselt. Er wird nie zurück an die Oberfläche gesendet. Einen Schlüssel erhältst du unter console.anthropic.com → API Keys.",
+    "helpGeneric": "Der Schlüssel wird vor dem Speichern geprüft und nur auf diesem Computer gespeichert. Er wird nie zurück an die Oberfläche gesendet. Einen Schlüssel erhältst du unter console.anthropic.com → API Keys.",
+    "empty": "Füge den Schlüssel in das Feld oben ein.",
+    "spaces": "Der Schlüssel darf keine Leerzeichen oder Zeilenumbrüche enthalten.",
+    "prefix": "Das sieht nicht nach einem Anthropic-Schlüssel aus: Er beginnt mit „sk-ant-“.",
+    "checking": "Schlüssel wird geprüft…",
+    "saved": "Der Schlüssel wurde geprüft und gespeichert.",
+    "savedEngineOn": "Der Schlüssel wurde geprüft und gespeichert. Die Prüfung mit Claude ist jetzt aktiv.",
+    "saveFailed": "Der Schlüssel wurde nicht gespeichert: {error}",
+    "removing": "Wird entfernt…",
+    "removedEnv": "Der gespeicherte Schlüssel wurde entfernt. Es wird der Schlüssel aus der Umgebungsvariable verwendet.",
+    "removed": "Der Schlüssel wurde entfernt. Antworten werden per Offline-Analyse geprüft.",
+    "removeFailed": "Der Schlüssel konnte nicht entfernt werden: {error}"
+  },
+  "data": {
+    "title": "Daten",
+    "desc": "Dein Fortschritt wird lokal gespeichert. Mit dem Export kannst du ein Backup erstellen oder ihn auf einen anderen Computer übertragen.",
+    "tried": {
+      "one": "{n} gelernte Frage",
+      "other": "{n} gelernte Fragen"
+    },
+    "answers": {
+      "one": "{n} Antwort",
+      "other": "{n} Antworten"
+    },
+    "sumFull": "Aktuell: {tried}, {answers}, {mastered} gemeistert, {favs} in Favoriten.",
+    "sumFavs": "Aktuell: {favs} in Favoriten, noch keine Antworten.",
+    "sumNone": "Noch kein Fortschritt.",
+    "export": "In Datei exportieren",
+    "import": "Aus Datei importieren",
+    "reset": "Fortschritt zurücksetzen…",
+    "cards": {
+      "one": "{n} Karte",
+      "other": "{n} Karten"
+    },
+    "sessions": {
+      "one": "{n} Sitzung",
+      "other": "{n} Sitzungen"
+    },
+    "exported": "Die Exportdatei wurde in deinem Download-Ordner gespeichert",
+    "imported": {
+      "one": "Fortschritt importiert: {n} Karte",
+      "other": "Fortschritt importiert: {n} Karten"
+    },
+    "importFailed": "Import fehlgeschlagen: {error}",
+    "resetDone": "Der Fortschritt wurde zurückgesetzt"
+  },
+  "import": {
+    "title": "„{name}“ importieren?",
+    "body": "Die Datei enthält {cards}, {favs} in Favoriten und {sessions}. Dein aktueller Fortschritt wird <b>ersetzt</b>.",
+    "bodyPartial": "Die Datei enthält {cards} (davon {known} im aktuellen Katalog), {favs} in Favoriten und {sessions}. Dein aktueller Fortschritt wird <b>ersetzt</b>.",
+    "confirm": "Fortschritt ersetzen",
+    "cancel": "Abbrechen",
+    "errCorrupt": "Die Datei ist beschädigt oder kein JSON.",
+    "errNoData": "Die Datei enthält keine Interview-Prep-Daten.",
+    "errNoVersion": "Das ist keine Interview-Prep-Exportdatei: Das Feld version fehlt.",
+    "errVersion": "Dateiversion {version} wird nicht unterstützt (erwartet: 2).",
+    "errFieldObject": "Das Feld „{field}“ ist beschädigt: Erwartet wird ein Objekt.",
+    "errFieldArray": "Das Feld „{field}“ ist beschädigt: Erwartet wird ein Array.",
+    "errTooLarge": "Die Datei ist zu groß für einen Interview-Prep-Export."
+  },
+  "reset": {
+    "title": "Gesamten Fortschritt löschen?",
+    "body": "Dadurch werden deine Antworten zu {questions}, der Verlauf von {sessions}, deine Serie und {favs} in Favoriten gelöscht. Deine Einstellungen bleiben erhalten. Das lässt sich nicht rückgängig machen, exportiere also vorher besser.",
+    "bodyEmpty": "Dadurch werden dein Verlauf und deine Favoriten gelöscht. Deine Einstellungen bleiben erhalten. Das lässt sich nicht rückgängig machen, exportiere also vorher besser.",
+    "questions": {
+      "one": "{n} Frage",
+      "other": "{n} Fragen"
+    },
+    "sessions": {
+      "one": "{n} Sitzung",
+      "other": "{n} Sitzungen"
+    },
+    "confirm": "Fortschritt löschen",
+    "exportFirst": "Erst exportieren",
+    "cancel": "Abbrechen"
+  },
+  "about": {
+    "title": "Info",
+    "desc": "Ein Trainer für Interviewfragen.",
+    "version": "Version",
+    "versionValue": "Interview Prep {version}",
+    "versionDev": "Interview Prep {version} · Entwicklungsmodus im Browser",
+    "base": "Fragenkatalog",
+    "baseValue": "{questions} in {categories}",
+    "questions": {
+      "one": "{n} Frage",
+      "other": "{n} Fragen"
+    },
+    "categories": {
+      "one": "{n} Thema",
+      "other": "{n} Themen"
+    },
+    "data": "Daten",
+    "dataDir": "Lokal gespeichert: <code>{dir}</code>",
+    "dataWebview2": "Lokal gespeichert, im WebView2-Profil: <code>%LOCALAPPDATA%\\InterviewPrep</code>",
+    "dataPhotino": "Lokal gespeichert, im App-Datenordner: <code>~/.local/share/InterviewPrep</code> unter Linux, <code>~/Library/Application Support/InterviewPrep</code> unter macOS",
+    "dataBrowser": "Im localStorage dieses Browsers",
+    "shortcuts": "Tastenkürzel"
+  },
+  "shortcuts": {
+    "search": "Fragen durchsuchen",
+    "searchList": "suchen, solange die Fragenliste geöffnet ist",
+    "check": "schriftliche Antwort prüfen",
+    "next": "nächste Frage",
+    "show": "Antwort auf einer Karte zeigen",
+    "grade": "Karte bewerten",
+    "undo": "Kartenbewertung rückgängig machen"
+  }
+}

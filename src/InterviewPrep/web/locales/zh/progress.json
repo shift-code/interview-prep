@@ -1,0 +1,104 @@
+{
+  "title": "进度",
+  "subtitle": "“已掌握”指一道题连续多次有把握地答对，并转入低频复习。",
+  "when": {
+    "today": "今天 {time}",
+    "yesterday": "昨天 {time}",
+    "dateTime": "{date} {time}"
+  },
+  "empty": {
+    "title": "你的进度会显示在这里",
+    "text": "完成第一次练习后，你将看到分数趋势、各分类的正确率和复习计划。",
+    "waiting": {
+      "other": "{n}道题正等着你。"
+    },
+    "start": "开始练习"
+  },
+  "kpi": {
+    "masteredSub": "{mastered}/{total}",
+    "started": "已开始",
+    "attempts": {
+      "other": "共{n}次尝试"
+    },
+    "avg": "平均分",
+    "avgNone": "还没有书面练习",
+    "best": "最佳练习 — {n}",
+    "sessions": "练习次数",
+    "activeDays": {
+      "other": "{n}个活跃日"
+    }
+  },
+  "chart": {
+    "title": "分数趋势",
+    "aria": "每次练习的平均分",
+    "sessions": {
+      "other": "{n}次练习"
+    },
+    "lastSessions": {
+      "other": "最近{n}次练习"
+    },
+    "keyScore": "练习得分",
+    "keyAvg": "5 次练习平均",
+    "noteOne": "下次练习后会出现趋势线。",
+    "empty": "还没有书面练习——闪卡复习不计入分数。",
+    "dot": {
+      "other": "{when}：{score} · {n}道题"
+    }
+  },
+  "status": {
+    "title": "题目状态"
+  },
+  "forecast": {
+    "title": "本周复习",
+    "today": "今天",
+    "tomorrow": "明天",
+    "col": {
+      "other": "{label}：{n}道题"
+    },
+    "total": {
+      "other": "未来 7 天共{n}道题"
+    },
+    "none": "本周没有待复习的题目"
+  },
+  "acc": {
+    "title": "各分类正确率",
+    "answers": {
+      "other": "{n}次回答"
+    },
+    "drill": "练习薄弱和不稳固的题目",
+    "allMastered": "所有回答过的题目都已掌握",
+    "empty": "还没有书面回答"
+  },
+  "table": {
+    "total": "总数",
+    "started": "已开始",
+    "avg": "平均分",
+    "avgTitle": "你书面作答过的题目的最近得分平均值",
+    "progress": "进度"
+  },
+  "byLevel": {
+    "title": "按级别",
+    "first": "级别",
+    "drill": "练习{level}级别"
+  },
+  "byCat": {
+    "title": "按分类",
+    "first": "分类",
+    "drill": "练习：{name}"
+  },
+  "history": {
+    "title": "练习历史",
+    "date": "日期",
+    "cats": "分类",
+    "levels": "级别",
+    "size": "题数",
+    "score": "得分",
+    "engine": "评分方式",
+    "allCats": "全部分类",
+    "andMore": "{names}等{n}个",
+    "allLevels": "全部",
+    "offline": "离线",
+    "more": "显示更多",
+    "empty": "还没有练习记录"
+  }
+}
