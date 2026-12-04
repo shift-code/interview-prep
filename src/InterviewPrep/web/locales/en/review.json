@@ -1,0 +1,112 @@
+{
+  "title": "Review",
+  "subtitle": "Flashcards with spaced repetition: the more confident your answer, the less often the question comes back.",
+  "mode": {
+    "due": "Scheduled review",
+    "new": "New cards",
+    "favorites": "Favorites",
+    "retry": "Fixing mistakes"
+  },
+  "grade": {
+    "no": "Don't remember",
+    "maybe": "Not sure",
+    "yes": "Remembered"
+  },
+  "boxHint": {
+    "0": "today",
+    "1": "in 1 day",
+    "2": "in 3 days",
+    "3": "in a week",
+    "4": "in 16 days",
+    "5": "in 35 days"
+  },
+  "returnHint": {
+    "0": "comes back today",
+    "1": "comes back tomorrow",
+    "2": "comes back in 3 days",
+    "3": "comes back in a week",
+    "4": "comes back in 16 days",
+    "5": "comes back in 35 days"
+  },
+  "start": {
+    "due": {
+      "label": "Due today",
+      "ready": "cards that are ready for review",
+      "nextLater": "the next cards are due later today",
+      "nextTomorrow": "the next cards are due tomorrow",
+      "nextDays": {
+        "one": "the next cards are due in {n} day",
+        "other": "the next cards are due in {n} days"
+      },
+      "none": "they will appear after your first answers",
+      "action": "Review"
+    },
+    "new": {
+      "label": "New cards",
+      "sub": "based on your practice filters",
+      "subMore": "out of {total} · based on your practice filters",
+      "subNone": "you have studied everything matching your practice filters",
+      "action": "Study new cards"
+    },
+    "fav": {
+      "label": "Favorites",
+      "sub": "in random order",
+      "subNone": "star questions in \"{section}\"",
+      "action": "Go through"
+    },
+    "boxes": {
+      "title": "Distribution by box",
+      "note": "Mastered: {mastered} of {n} studied (box {box} and above).",
+      "box": "Box {n}",
+      "emptyTitle": "Nothing here yet",
+      "emptyText": "Answer a few questions in practice or start with new cards."
+    },
+    "keys": "<kbd>Space</kbd> show answer · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade · <kbd>Ctrl Z</kbd> undo grade · <kbd>Esc</kbd> exit"
+  },
+  "done": {
+    "headEmpty": "The deck is empty",
+    "headGreat": "Great job!",
+    "headDone": "Deck completed",
+    "headWork": "There is room to improve",
+    "summary": {
+      "one": "{mode} · {n} card",
+      "other": "{mode} · {n} cards"
+    },
+    "tallyYes": "Remembered {n}",
+    "tallyMaybe": "Not sure {n}",
+    "tallyNo": "Don't remember {n}",
+    "retryNote": "Cards you didn't remember will return to review later today.",
+    "retry": "Review mistakes ({n})",
+    "moreNew": "More new cards",
+    "close": "Done",
+    "undo": "Undo last grade"
+  },
+  "card": {
+    "counter": "Card {i} of {total}",
+    "progress": "Cards completed",
+    "mini": "Remembered · not sure · don't remember",
+    "back": "Back",
+    "undoTitle": "Undo last grade (Ctrl+Z)",
+    "close": "Close",
+    "closeTitle": "Finish (Esc)",
+    "isNew": "New card",
+    "seen": {
+      "one": "Reviewed {n} time · box {box}",
+      "other": "Reviewed {n} times · box {box}"
+    },
+    "answerLabel": "Model answer",
+    "gradeGroup": "How well did you remember the answer",
+    "show": "Show answer",
+    "practice": "Answer in writing",
+    "hintShown": "Be honest: it decides when the card comes back.",
+    "hintHidden": "Recall the answer in your head, then open the model answer."
+  },
+  "fav": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "toast": {
+    "noCards": "No matching cards",
+    "undone": "Grade undone"
+  }
+}

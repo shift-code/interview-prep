@@ -1,0 +1,194 @@
+{
+  "title": "Overview",
+  "count": {
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "categories": {
+      "one": "{n} category",
+      "other": "{n} categories"
+    },
+    "levels": {
+      "one": "{n} level",
+      "other": "{n} levels"
+    }
+  },
+  "head": {
+    "firstRun": "{questions} · {categories} · {levels}",
+    "main": "{questions} · {categories} · {started} started"
+  },
+  "status": {
+    "mastered": "Mastered",
+    "learning": "In progress",
+    "weak": "Weak",
+    "new": "New"
+  },
+  "key": {
+    "mastered": "mastered",
+    "learning": "in progress",
+    "weak": "weak"
+  },
+  "stack": {
+    "tip": "Mastered {mastered} · In progress {learning} · Weak {weak} · New {fresh}"
+  },
+  "when": {
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "dayAfter": "the day after tomorrow",
+    "inDays": {
+      "one": "in {n} day",
+      "other": "in {n} days"
+    }
+  },
+  "welcome": {
+    "title": "Prepare for your interview systematically",
+    "text": "Answer questions in your own words, as in a real interview. Your answer is checked against the key concepts of the reference answer, and spaced repetition brings a question back right when you are about to forget it.",
+    "start": "Start practice",
+    "quick": "Quick start · 5 questions",
+    "quickTitle": "5 random questions from the Intern and Junior levels",
+    "browse": "Browse the question bank",
+    "levels": "Which level to start with"
+  },
+  "steps": {
+    "pick": {
+      "title": "Pick a category and level",
+      "text": "from intern to senior, questions are grouped by experience"
+    },
+    "answer": {
+      "title": "Answer in writing",
+      "text": "you get a score, the concepts you covered and missed, and a reference answer"
+    },
+    "repeat": {
+      "title": "Review on a schedule",
+      "text": "a question counts as mastered after several confident answers in a row"
+    }
+  },
+  "categories": "Categories",
+  "levels": "Levels",
+  "next": {
+    "eyebrow": "What's next",
+    "ringTitle": "Mastered {mastered} of {total}",
+    "ringLabel": "mastered",
+    "dueTitle": {
+      "one": "{n} question to review",
+      "other": "{n} questions to review"
+    },
+    "dueWeak": {
+      "one": "{n} of them is weak, so it deserves attention first. A review takes just a couple of minutes.",
+      "other": "{n} of them are weak, so they deserve attention first. A review takes just a couple of minutes."
+    },
+    "dueText": "These questions are back on your spaced-repetition schedule. Review them before the answers fade.",
+    "reviewCards": "Review with flashcards",
+    "answerWritten": "Answer in writing",
+    "doneTitle": "Today's reviews are done",
+    "doneNewWhen": {
+      "one": "The next questions come back {when}. A good time to take new ones: {n} question still ahead.",
+      "other": "The next questions come back {when}. A good time to take new ones: {n} questions still ahead."
+    },
+    "doneNew": {
+      "one": "A good time to take new ones: {n} question still ahead.",
+      "other": "A good time to take new ones: {n} questions still ahead."
+    },
+    "doneAllWhen": "The next questions come back {when}. You have been through the whole bank, so keep reviewing to lock it in.",
+    "doneAll": "You have been through the whole bank, so keep reviewing to lock it in.",
+    "newPractice": "New practice",
+    "freshBtn": {
+      "one": "{n} new question",
+      "other": "{n} new questions"
+    }
+  },
+  "kpi": {
+    "masteredSub": "{pct}% of the bank · {n} in progress",
+    "due": "Due for review",
+    "tomorrowMore": "{n} more tomorrow",
+    "tomorrowNone": "nothing for tomorrow",
+    "tomorrowCount": {
+      "one": "{n} question tomorrow",
+      "other": "{n} questions tomorrow"
+    },
+    "allDone": "all done for today",
+    "avg": "Average score",
+    "avgNone": "no written practice yet",
+    "avgLast": {
+      "one": "from your last session",
+      "other": "over your last {n} sessions"
+    },
+    "deltaTitle": {
+      "one": "Compared with the previous {n} session",
+      "other": "Compared with the previous {n} sessions"
+    },
+    "streak": "Streak",
+    "streakUnit": {
+      "one": "day",
+      "other": "days"
+    },
+    "streakToday": {
+      "one": "{n} answer today",
+      "other": "{n} answers today"
+    },
+    "streakTodayBest": {
+      "one": "{n} answer today · best {best}",
+      "other": "{n} answers today · best {best}"
+    },
+    "streakKeep": "answer today to keep it going",
+    "streakStart": "start today",
+    "streakStartBest": "start today · best {best}",
+    "flameTitle": "You already answered today"
+  },
+  "weak": {
+    "title": "Weak spots",
+    "avg": "avg score <b class=\"{tone}\">{score}</b>",
+    "weak": "{n} weak",
+    "learning": "{n} in progress",
+    "drill": "Practice {n}",
+    "drillTitle": {
+      "one": "Practice {n} question, weakest first",
+      "other": "Practice {n} questions, weakest first"
+    },
+    "noneTitle": "No weak spots",
+    "noneText": "Every question you started is mastered. Pick a new category to widen your coverage.",
+    "hard": "Tough questions",
+    "again": "Answer again"
+  },
+  "activity": {
+    "title": "Activity",
+    "answers": {
+      "one": "answer in 20 weeks",
+      "other": "answers in 20 weeks"
+    },
+    "activeDays": {
+      "one": "active day",
+      "other": "active days"
+    },
+    "bestStreak": {
+      "one": "day — best streak",
+      "other": "days — best streak"
+    },
+    "less": "Less",
+    "more": "More"
+  },
+  "heat": {
+    "aria": "Activity by day",
+    "cell": {
+      "one": "{date}: {n} answer",
+      "other": "{date}: {n} answers"
+    },
+    "cellNone": "{date}: no answers"
+  },
+  "level": {
+    "title": "Practice the {level} level",
+    "mastered": "{mastered} / {total} mastered",
+    "avg": "avg score {n}",
+    "notStarted": "not started"
+  },
+  "cat": {
+    "title": "Practice: {name}",
+    "progress": "{mastered} / {total} mastered",
+    "progressAvg": "{mastered} / {total} mastered · avg {avg}",
+    "notStarted": {
+      "one": "{n} question · not started",
+      "other": "{n} questions · not started"
+    }
+  }
+}

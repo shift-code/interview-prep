@@ -8,8 +8,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { setupLocale } from './test_i18n_setup.mjs';
 
 const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'InterviewPrep', 'web');
+await setupLocale('ru'); // grader texts come from locales/<lang>/grader.json
 const imp = f => import(pathToFileURL(path.join(web, 'js', f)).href);
 const { gradeOffline, verdictFor, isGiveUp } = await imp('grader.js');
 const { stem, stemMatch, tokenize } = await imp('text.js');
@@ -99,6 +101,28 @@ for (const [cat, re, answer, exp] of CASES) {
   check('verdict matches score', r.verdict === verdictFor(r.score).id);
   check('keyword-list note explains the cap',
     /перечень терминов/.test(gradeOffline(Q('network', /HTTPS/), 'tls ssl шифр сертификат подлинность перехват 443').summary));
+  check('verdict titles are localized (ru)', verdictFor(90).title === 'Сильный ответ' && verdictFor(50).title === 'Частично верно' && verdictFor(10).title === 'Нужно подтянуть');
+}
+
+// ---------- localization: the same logic, feedback in the interface language ----------
+{
+  const { t, missing } = await imp('i18n.js');
+  const q = Q('network', /HTTPS/);
+  const KW = 'tls ssl шифр сертификат подлинность перехват 443';
+  const byLang = {};
+  for (const lang of ['ru', 'en']) {
+    await setupLocale(lang);
+    const give = gradeOffline(q, 'не знаю'), list = gradeOffline(q, KW), short = gradeOffline(q, 'https безопаснее');
+    byLang[lang] = [give.score, list.score, short.score, give.missing.join(), list.covered.join()];
+    check(`${lang}: give-up summary is the grader.note.giveUp string`, give.summary === t('grader.note.giveUp'));
+    check(`${lang}: keyword-list summary is the grader.note.keywordList string`, list.summary.includes(t('grader.note.keywordList')));
+    check(`${lang}: short-answer summary is the grader.note.tooShort string`, short.summary.includes(t('grader.note.tooShort')));
+    check(`${lang}: verdict title differs per verdict`, new Set([90, 50, 10].map(s => verdictFor(s).title)).size === 3);
+  }
+  check('en feedback is English, ru feedback is Russian', !/[А-Яа-я]/.test(gradeOffline(q, 'idk').summary) && /ответ/i.test(t('grader.note.giveUp')) === false);
+  check('scores and concept lists do not depend on the interface language', JSON.stringify(byLang.ru) === JSON.stringify(byLang.en));
+  check('no grader/common key is missing in ru or en', ![...missing].some(k => /^(grader|common)\./.test(k)), [...missing].join(', '));
+  await setupLocale('ru');
 }
 
 // ---------- robustness ----------
@@ -112,8 +136,9 @@ for (const [cat, re, answer, exp] of CASES) {
   check('question without answer text does not throw', gradeOffline({ q: 'x' }, 'какой-то ответ из нескольких слов тут').score >= 0);
   check('verdictFor(NaN) is weak', verdictFor(NaN).id === 'weak' && verdictFor(undefined).id === 'weak');
   check('verdict thresholds', verdictFor(75).id === 'strong' && verdictFor(74).id === 'partial' && verdictFor(45).id === 'partial' && verdictFor(44).id === 'weak');
-  check('isGiveUp: real answers are not give-ups', !isGiveUp('не знаю точно, но кажется это блокировка интерпретатора') && !isGiveUp('пасcивный режим FTP'));
-  check('isGiveUp: variants', ['Не знаю.', 'не знаю!', 'я не знаю', 'незнаю', 'не уверен', 'забыл', 'dunno', 'no idea'].every(isGiveUp));
+  check('isGiveUp: real answers are not give-ups', !isGiveUp('не знаю точно, но кажется это блокировка интерпретатора') && !isGiveUp('пасcивный режим FTP') &&
+    !isGiveUp("I don't know exactly, but it is a lock") && !isGiveUp('skip list is a probabilistic structure') && !isGiveUp('pass by reference'));
+  check('isGiveUp: variants', ['Не знаю.', 'не знаю!', 'я не знаю', 'незнаю', 'не уверен', 'забыл', 'dunno', 'no idea', 'idk', 'IDK.', "don't know", "I don't know", 'I do not know', 'Dunno...', 'skip', 'pass', 'Pass.'].every(isGiveUp));
 }
 
 // ---------- text.js: conservative stemming ----------

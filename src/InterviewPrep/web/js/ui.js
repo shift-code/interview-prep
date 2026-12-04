@@ -1,5 +1,8 @@
 // Small view helpers: escaping, markdown-lite, icons, toasts.
 
+import { LEVELS } from './data.js';
+import { intlLocale } from './i18n.js';
+
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -80,7 +83,7 @@ export function catMark(cat, size = 'm') {
   return `<span class="mark mark-${size}" style="--c:${cat.color}">${esc(cat.mono)}</span>`;
 }
 
-export const levelTag = l => `<span class="tag lvl-${l}">${['Стажёр', 'Junior', 'Middle', 'Senior'][l]}</span>`;
+export const levelTag = l => `<span class="tag lvl-${l}">${esc(LEVELS[l]?.name ?? '')}</span>`;
 
 export function ring(pct, size = 64, stroke = 6, tone = '') {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
@@ -94,10 +97,13 @@ export const bar = (pct, tone = '') => `<div class="bar ${tone}"><i style="width
 
 export const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
 
+/**
+ * @deprecated Takes Russian word forms. Use t() with a plural entry in the locale files instead
+ * (docs/I18N.md). Kept so views that have not been migrated yet keep working.
+ */
 export function plural(n, one, few, many) {
-  const m10 = n % 10, m100 = n % 100;
-  const w = m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
-  return `${n} ${w}`;
+  const cat = new Intl.PluralRules('ru').select(n); // the forms are Russian whatever the UI language is
+  return `${n} ${cat === 'one' ? one : cat === 'few' ? few : many}`;
 }
 
 export function shuffle(arr) {
@@ -121,9 +127,23 @@ export function toast(text, tone = '') {
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, ttl);
 }
 
+/** Clock-style duration for timers: «3:05», «1:02:03». Digits follow the UI locale. */
 export function fmtDuration(ms) {
-  const s = Math.round(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const total = Math.max(0, Math.round((Number.isFinite(ms) ? ms : 0) / 1000));
+  const loc = intlLocale();
+  const plain = new Intl.NumberFormat(loc, { useGrouping: false });
+  const two = new Intl.NumberFormat(loc, { useGrouping: false, minimumIntegerDigits: 2 });
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return h ? `${plain.format(h)}:${two.format(m)}:${two.format(s)}` : `${plain.format(m)}:${two.format(s)}`;
+}
+
+/** Spelled-out duration in the UI language: «3 мин 5 с» / «3 min 5 sec». Parts that are zero are omitted. */
+export function fmtDurationWords(ms) {
+  const total = Math.max(0, Math.round((Number.isFinite(ms) ? ms : 0) / 1000));
+  const unit = (value, name) => new Intl.NumberFormat(intlLocale(), { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const parts = [h && unit(h, 'hour'), m && unit(m, 'minute'), (s || !total) && unit(s, 'second')].filter(Boolean);
+  return parts.join(' ');
 }
 
 /** Keyboard hint: kbd('Ctrl', 'Enter') -> <span class="kbds"><kbd>Ctrl</kbd><kbd>Enter</kbd></span>. */

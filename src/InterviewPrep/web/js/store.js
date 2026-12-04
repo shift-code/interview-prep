@@ -4,6 +4,8 @@
 // Everything read from storage or from an imported file goes through `sanitize`, so a hand-edited,
 // truncated or older file can never put NaN boxes, missing settings or wrong types into the app.
 
+import { t } from './i18n.js';
+
 const KEY = 'interviewprep.state.v2';
 const DAY = 86_400_000;
 // Leitner intervals in days for boxes 0..5. Box >= 3 counts as «освоено».
@@ -112,7 +114,7 @@ export const storageError = () => saveError;
 
 function persist() {
   const ls = storage();
-  if (!ls) { saveError = new Error('Хранилище недоступно'); return false; }
+  if (!ls) { saveError = new Error(t('common.err.storageUnavailable')); return false; }
   try {
     ls.setItem(KEY, JSON.stringify(state));
     saveError = null;
@@ -254,15 +256,15 @@ function replaceState(next) {
 /** Replaces the whole state with an exported file. Throws (leaving the state untouched) on bad input. */
 export function importJSON(text) {
   let data;
-  try { data = JSON.parse(String(text ?? '').replace(/^﻿/, '')); } catch { throw new Error('Файл повреждён или это не JSON'); }
-  if (!isObj(data) || data.version !== 2) throw new Error('Неподдерживаемый формат файла');
-  if (data.cards != null && !isObj(data.cards)) throw new Error('Неподдерживаемый формат файла');
+  try { data = JSON.parse(String(text ?? '').replace(/^﻿/, '')); } catch { throw new Error(t('common.err.importCorrupt')); }
+  if (!isObj(data) || data.version !== 2) throw new Error(t('common.err.importUnsupported'));
+  if (data.cards != null && !isObj(data.cards)) throw new Error(t('common.err.importUnsupported'));
   const before = JSON.parse(JSON.stringify(state));
   replaceState(sanitize(data));
   if (!save()) {
     replaceState(before);
     save();
-    throw new Error('Не удалось сохранить импортированный прогресс: хранилище недоступно или переполнено');
+    throw new Error(t('common.err.importSaveFailed'));
   }
 }
 

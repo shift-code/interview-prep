@@ -41,9 +41,8 @@ public static class Program
         {
             Log.Error(e.Exception);
             e.Handled = true;
-            MessageBox.Show("Произошла непредвиденная ошибка:\n\n" + e.Exception.Message +
-                            "\n\nПодробности записаны в " + Log.FilePath,
-                "Interview Prep", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(HostStrings.FatalError(e.Exception.Message, Log.FilePath),
+                HostStrings.Title, MessageBoxButton.OK, MessageBoxImage.Error);
         };
         TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error(e.Exception); e.SetObserved(); };
 
@@ -114,7 +113,7 @@ public sealed class MainWindow : Window
         _settings = WindowSettings.Load(_dataDir);
         _dark = _settings.Dark ?? WindowSettings.SystemPrefersDark();
 
-        Title = "Interview Prep";
+        Title = HostStrings.Title;
         var work = SystemParameters.WorkArea;
         MinWidth = Math.Min(880, work.Width);
         MinHeight = Math.Min(600, work.Height);
@@ -178,16 +177,13 @@ public sealed class MainWindow : Window
         try
         {
             _env ??= await CoreWebView2Environment.CreateAsync(null, _dataDir,
-                new CoreWebView2EnvironmentOptions { Language = "ru-RU" });
+                new CoreWebView2EnvironmentOptions { Language = System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } lang ? lang : "en-US" });
             await _web.EnsureCoreWebView2Async(_env);
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            var r = MessageBox.Show(this,
-                "Для работы приложения нужен компонент Microsoft Edge WebView2 Runtime. " +
-                "Обычно он уже есть в Windows 10/11, но на этом компьютере его не нашлось.\n\n" +
-                "Открыть страницу загрузки? После установки запусти Interview Prep снова.",
-                "Interview Prep", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var r = MessageBox.Show(this, HostStrings.WebViewMissing,
+                HostStrings.Title, MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r == MessageBoxResult.Yes) OpenExternal("https://developer.microsoft.com/microsoft-edge/webview2/consumer/");
             Close();
             return;
@@ -195,11 +191,8 @@ public sealed class MainWindow : Window
         catch (Exception ex) when (!_lifetime.IsCancellationRequested)
         {
             Log.Error(ex);
-            MessageBox.Show(this,
-                "Не удалось запустить встроенный браузер (WebView2):\n\n" + ex.Message +
-                "\n\nПопробуй перезапустить приложение. Если ошибка повторяется — переустанови WebView2 Runtime " +
-                "или проверь доступ к папке\n" + _dataDir,
-                "Interview Prep", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, HostStrings.WebViewStartFailed(ex.Message, _dataDir),
+                HostStrings.Title, MessageBoxButton.OK, MessageBoxImage.Error);
             Close();
             return;
         }
@@ -244,7 +237,7 @@ public sealed class MainWindow : Window
         core.DocumentTitleChanged += (_, _) =>
         {
             var t = core.DocumentTitle;
-            Title = string.IsNullOrWhiteSpace(t) || t.StartsWith("https://", StringComparison.Ordinal) ? "Interview Prep" : t;
+            Title = string.IsNullOrWhiteSpace(t) || t.StartsWith("https://", StringComparison.Ordinal) ? HostStrings.Title : t;
         };
 
         core.Navigate(Origin + "index.html");
@@ -273,9 +266,8 @@ public sealed class MainWindow : Window
     {
         if (kind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
         {
-            var r = MessageBox.Show(this, "Страница не отвечает. Перезагрузить её?\n\nПрогресс сохранён, " +
-                                          "может потеряться только текст ответа, который ты сейчас пишешь.",
-                "Interview Prep", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var r = MessageBox.Show(this, HostStrings.PageUnresponsive,
+                HostStrings.Title, MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
         else
@@ -285,14 +277,12 @@ public sealed class MainWindow : Window
             while (_crashes.Count > 0 && now - _crashes.Peek() > TimeSpan.FromMinutes(2)) _crashes.Dequeue();
             if (_crashes.Count > 3)
             {
-                MessageBox.Show(this, "Встроенный браузер постоянно падает. Перезапусти приложение; " +
-                                      "если не поможет — переустанови Microsoft Edge WebView2 Runtime.",
-                    "Interview Prep", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, HostStrings.BrowserKeepsCrashing,
+                    HostStrings.Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            MessageBox.Show(this, "Встроенный браузер неожиданно завершился. Страница будет перезагружена, " +
-                                  "прогресс сохранён.",
-                "Interview Prep", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, HostStrings.BrowserCrashedReloading,
+                HostStrings.Title, MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         if (kind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
@@ -394,40 +384,40 @@ public sealed class MainWindow : Window
                 "ai.setKey" => await SetKey(payload, ct),
                 "ai.test" => await Ok(_ai.TestAsync(ct)),
                 "ai.grade" => await _ai.GradeAsync(ParseGrade(payload), ct),
-                _ => throw new UserFacingException($"Неизвестная команда: {type}"),
+                _ => throw new UserFacingException("unknownCommand", $"Unknown command: {type}", new { type }),
             };
-            Reply(core, reqId, true, data, null);
+            Reply(core, reqId, true, data, null, null, null);
         }
         catch (UserFacingException ex)
         {
-            Reply(core, reqId, false, null, ex.Message);
+            Reply(core, reqId, false, null, ex.Message, ex.Code, ex.Args);
         }
         catch (Exception ex)
         {
             Log.Error(ex);
-            Reply(core, reqId, false, null, "Внутренняя ошибка приложения: " + ex.Message);
+            Reply(core, reqId, false, null, "Internal application error: " + ex.Message, "internal", new { detail = ex.Message });
         }
     }
 
     private static GradeRequest ParseGrade(JsonElement payload)
     {
-        if (payload.ValueKind != JsonValueKind.Object) throw new UserFacingException("Пустой запрос");
+        if (payload.ValueKind != JsonValueKind.Object) throw new UserFacingException("invalidRequest", "Empty request.");
         try
         {
-            return payload.Deserialize<GradeRequest>(Json) ?? throw new UserFacingException("Пустой запрос");
+            return payload.Deserialize<GradeRequest>(Json) ?? throw new UserFacingException("invalidRequest", "Empty request.");
         }
         catch (JsonException)
         {
-            throw new UserFacingException("Некорректный запрос на оценку");
+            throw new UserFacingException("invalidRequest", "Invalid grading request.");
         }
     }
 
-    private void Reply(CoreWebView2 core, int? reqId, bool ok, object? data, string? error)
+    private void Reply(CoreWebView2 core, int? reqId, bool ok, object? data, string? error, string? code = null, object? args = null)
     {
         if (reqId is null || _lifetime.IsCancellationRequested) return;
         try
         {
-            core.PostWebMessageAsJson(JsonSerializer.Serialize(new { reqId, ok, data, error }, Json));
+            core.PostWebMessageAsJson(JsonSerializer.Serialize(new { reqId, ok, data, error, code, args }, Json));
         }
         catch (Exception ex) when (ex is InvalidOperationException or COMException or ObjectDisposedException)
         {
@@ -453,7 +443,7 @@ public sealed class MainWindow : Window
     private object AiStatus()
     {
         var (key, source) = _ai.ResolveKey();
-        return new { configured = key is not null, source, model = AiGrader.Model };
+        return new { configured = key is not null, source, model = AiGrader.Model, storage = "dpapi", dataDir = _dataDir };
     }
 
     private async Task<object> SetKey(JsonElement payload, CancellationToken ct)

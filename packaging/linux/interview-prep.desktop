@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Interview Prep
+Comment=Interview question trainer for programmers
+Exec=__EXEC__
+Icon=interview-prep
+Terminal=false
+Categories=Education;Development;
+StartupWMClass=InterviewPrep

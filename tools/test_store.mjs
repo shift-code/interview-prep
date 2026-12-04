@@ -4,6 +4,9 @@
 // Run: node tools/test_store.mjs   (exit code 1 on failures)
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { setupLocale } from './test_i18n_setup.mjs';
+
+await setupLocale('ru'); // error messages come from locales/<lang>/common.json
 
 const storeUrl = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)),
   '..', 'src', 'InterviewPrep', 'web', 'js', 'store.js')).href;
@@ -328,6 +331,20 @@ test('import rejects bad files and leaves state untouched', async () => {
     assert(threw, `should reject ${JSON.stringify(text)}`);
   }
   eq(s.exportJSON(), before);
+});
+
+test('import errors follow the interface language', async () => {
+  const { s } = await freshStore();
+  const messages = async lang => {
+    await setupLocale(lang);
+    const out = [];
+    for (const text of ['not json', '{"version":1}']) { try { s.importJSON(text); } catch (err) { out.push(err.message); } }
+    return out;
+  };
+  const en = await messages('en'), ru = await messages('ru');
+  eq(en.length, 2); eq(ru.length, 2);
+  assert(en.every(m => !/[А-Яа-я]/.test(m) && !m.startsWith('common.')), `english messages: ${en}`);
+  assert(ru.every(m => /[А-Яа-я]/.test(m)), `russian messages: ${ru}`);
 });
 
 test('import sanitizes a partial file and accepts a BOM', async () => {

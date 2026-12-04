@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { setupLocale } from './test_i18n_setup.mjs';
 
 const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'InterviewPrep', 'web');
 const jsUrl = f => pathToFileURL(path.join(web, 'js', f)).href;
@@ -42,6 +43,7 @@ const host = {
 };
 globalThis.window = { chrome: { webview: host } };
 
+await setupLocale('ru'); // host / error messages come from locales/<lang>/common.json
 const bridge = await import(jsUrl('bridge.js'));
 const checker = await import(jsUrl('checker.js'));
 const data = await import(jsUrl('data.js'));
@@ -82,8 +84,27 @@ test('bridge: timeout rejects, a late reply is ignored', async () => {
   host.handler = msg => { late = msg; return 'never'; };
   let msg = null;
   try { await bridge.call('slow', {}, 20); } catch (e) { msg = e.message; }
-  assert(/время ожидания/.test(msg), 'timeout message');
+  assert(/timed out/i.test(msg), 'timeout message (English fallback)');
   host.listeners.forEach(fn => fn({ data: { reqId: late.reqId, ok: true, data: 1 } })); // must not throw
+});
+
+test('bridge: host error codes are shown in the interface language', async () => {
+  host.handler = () => ({ ok: false, error: 'Invalid API key', code: 'invalidKey' });
+  let err = null;
+  try { await bridge.call('x'); } catch (e) { err = e; }
+  eq(err.code, 'invalidKey');
+  eq(bridge.describeError(err), 'Неверный API-ключ');
+  host.handler = () => ({ ok: false, error: 'Answer is too long', code: 'answerTooLong', args: { max: 8000 } });
+  try { await bridge.call('x'); } catch (e) { err = e; }
+  assert(/8000/.test(bridge.describeError(err)), 'params substituted');
+  host.handler = () => ({ ok: false, error: 'Brand new problem', code: 'neverHeardOfIt' });
+  try { await bridge.call('x'); } catch (e) { err = e; }
+  eq(bridge.describeError(err), 'Brand new problem', 'unknown code falls back to the English message');
+  await setupLocale('en');
+  host.handler = () => ({ ok: false, error: 'x', code: 'rateLimit' });
+  try { await bridge.call('x'); } catch (e) { err = e; }
+  eq(bridge.describeError(err), 'Rate limit exceeded, try again in a minute');
+  await setupLocale('ru');
 });
 
 test('bridge: postMessage failure rejects immediately (no timer leak)', async () => {
@@ -141,6 +162,15 @@ for (const [name, reply] of [
     assert(typeof r.fallbackReason === 'string' && r.fallbackReason, 'reason given');
   });
 }
+
+test('checker: a coded host error becomes a localized fallbackReason; payload carries the UI language', async () => {
+  let payload = null;
+  await enableAi(msg => { payload = msg.payload; return { ok: false, error: 'Rate limit', code: 'rateLimit' }; });
+  const r = await checker.check(question, good);
+  eq(r.engine, 'offline');
+  eq(r.fallbackReason, 'Превышен лимит запросов, попробуй через минуту');
+  eq(payload.lang, 'ru');
+});
 
 test('checker: «не знаю» and empty answers do not call the AI', async () => {
   let calls = 0;

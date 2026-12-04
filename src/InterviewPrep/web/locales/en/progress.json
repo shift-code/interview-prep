@@ -1,0 +1,113 @@
+{
+  "title": "Progress",
+  "subtitle": "“Mastered” means a question was answered confidently several times in a row and moved to rare review.",
+  "when": {
+    "today": "Today, {time}",
+    "yesterday": "Yesterday, {time}",
+    "dateTime": "{date}, {time}"
+  },
+  "empty": {
+    "title": "Your progress will show up here",
+    "text": "After your first practice you will see score trends, accuracy by category and your review schedule.",
+    "waiting": {
+      "one": "{n} question is waiting for you.",
+      "other": "{n} questions are waiting for you."
+    },
+    "start": "Start practice"
+  },
+  "kpi": {
+    "masteredSub": "{mastered} of {total}",
+    "started": "Started",
+    "attempts": {
+      "one": "{n} attempt in total",
+      "other": "{n} attempts in total"
+    },
+    "avg": "Average score",
+    "avgNone": "no written practice yet",
+    "best": "best session — {n}",
+    "sessions": "Sessions",
+    "activeDays": {
+      "one": "{n} active day",
+      "other": "{n} active days"
+    }
+  },
+  "chart": {
+    "title": "Score trend",
+    "aria": "Average score per session",
+    "sessions": {
+      "one": "{n} session",
+      "other": "{n} sessions"
+    },
+    "lastSessions": {
+      "one": "Last session",
+      "other": "Last {n} sessions"
+    },
+    "keyScore": "session score",
+    "keyAvg": "5-session average",
+    "noteOne": "The trend line will appear after your next session.",
+    "empty": "No written practice yet — review flashcards do not count towards the score.",
+    "dot": {
+      "one": "{when}: {score} · {n} question",
+      "other": "{when}: {score} · {n} questions"
+    }
+  },
+  "status": {
+    "title": "Question status"
+  },
+  "forecast": {
+    "title": "Reviews this week",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "col": {
+      "one": "{label}: {n} question",
+      "other": "{label}: {n} questions"
+    },
+    "total": {
+      "one": "{n} question in the next 7 days",
+      "other": "{n} questions in the next 7 days"
+    },
+    "none": "No reviews due this week"
+  },
+  "acc": {
+    "title": "Accuracy by category",
+    "answers": {
+      "one": "{n} answer",
+      "other": "{n} answers"
+    },
+    "drill": "Practice weak and unsettled questions",
+    "allMastered": "All answered questions are mastered",
+    "empty": "No written answers yet"
+  },
+  "table": {
+    "total": "Total",
+    "started": "Started",
+    "avg": "Avg score",
+    "avgTitle": "Average latest score over the questions you answered in writing",
+    "progress": "Progress"
+  },
+  "byLevel": {
+    "title": "By level",
+    "first": "Level",
+    "drill": "Practice the {level} level"
+  },
+  "byCat": {
+    "title": "By category",
+    "first": "Category",
+    "drill": "Practice: {name}"
+  },
+  "history": {
+    "title": "Practice history",
+    "date": "Date",
+    "cats": "Categories",
+    "levels": "Levels",
+    "size": "Questions",
+    "score": "Score",
+    "engine": "Checked by",
+    "allCats": "All categories",
+    "andMore": "{names} and {n} more",
+    "allLevels": "All",
+    "offline": "Offline",
+    "more": "Show more",
+    "empty": "No practice sessions yet"
+  }
+}

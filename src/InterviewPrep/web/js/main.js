@@ -1,9 +1,9 @@
 import { loadBank, bank } from './data.js';
 import { state, save, onChange, isDue, streak, today } from './store.js';
-import { icon, esc, plural } from './ui.js';
+import { icon, esc } from './ui.js';
 import { notify } from './bridge.js';
 import { refreshAiStatus } from './checker.js';
-import { initI18n, resolveContentLang } from './i18n.js';
+import { initI18n, resolveContentLang, t } from './i18n.js';
 import { VERSION } from './version.js';
 
 import overview from './views/overview.js';
@@ -13,15 +13,16 @@ import library from './views/library.js';
 import progress from './views/progress.js';
 import settings from './views/settings.js';
 
+// `title` / group labels are locale keys: they are resolved while rendering, never at module load.
 const ROUTES = {
-  overview: { view: overview, title: 'Обзор', icon: 'overview', group: 'learn' },
-  practice: { view: practice, title: 'Тренировка', icon: 'practice', group: 'learn' },
-  review: { view: review, title: 'Повторение', icon: 'review', group: 'learn' },
-  library: { view: library, title: 'Вопросы', icon: 'library', group: 'base' },
-  progress: { view: progress, title: 'Прогресс', icon: 'progress', group: 'base' },
-  settings: { view: settings, title: 'Настройки', icon: 'settings', group: 'foot' },
+  overview: { view: overview, title: 'common.nav.overview', icon: 'overview', group: 'learn' },
+  practice: { view: practice, title: 'common.nav.practice', icon: 'practice', group: 'learn' },
+  review: { view: review, title: 'common.nav.review', icon: 'review', group: 'learn' },
+  library: { view: library, title: 'common.nav.library', icon: 'library', group: 'base' },
+  progress: { view: progress, title: 'common.nav.progress', icon: 'progress', group: 'base' },
+  settings: { view: settings, title: 'common.nav.settings', icon: 'settings', group: 'foot' },
 };
-const GROUPS = [['learn', 'Учёба'], ['base', 'База знаний']];
+const GROUPS = [['learn', 'common.nav.groupLearn'], ['base', 'common.nav.groupBase']];
 
 const main = document.getElementById('main');
 let cleanup = null;
@@ -39,7 +40,14 @@ function parseHash() {
 
 function navLink(id, r, active, extra = '') {
   const on = id === active;
-  return `<a href="#/${id}" class="${on ? 'active' : ''}" data-label="${r.title}" ${on ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${r.title}</span>${extra}</a>`;
+  const title = esc(t(r.title));
+  return `<a href="#/${id}" class="${on ? 'active' : ''}" data-label="${title}" ${on ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${title}</span>${extra}</a>`;
+}
+
+/** Fills the static texts of index.html: [data-i18n] → text, [data-i18n-aria-label] → aria-label. */
+function applyStaticI18n() {
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-aria-label]')) el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
 }
 
 function lastWeek() {
@@ -52,8 +60,8 @@ function renderNav(active) {
   const due = bank.questions.filter(q => isDue(q.id)).length;
   const routes = Object.entries(ROUTES);
   document.getElementById('nav').innerHTML = GROUPS.map(([g, label]) =>
-    `<div class="nav-label">${label}</div>` + routes.filter(([, r]) => r.group === g).map(([id, r]) => {
-      const count = id === 'review' && due ? `<span class="count hot" title="К повторению">${due}</span>`
+    `<div class="nav-label">${esc(t(label))}</div>` + routes.filter(([, r]) => r.group === g).map(([id, r]) => {
+      const count = id === 'review' && due ? `<span class="count hot" title="${esc(t('common.nav.dueTitle'))}">${due}</span>`
         : id === 'library' ? `<span class="count">${bank.questions.length}</span>` : '';
       return navLink(id, r, active, count);
     }).join('')).join('');
@@ -62,12 +70,12 @@ function renderNav(active) {
   const dark = document.documentElement.dataset.theme !== 'light';
   document.getElementById('sideFoot').innerHTML = `
     <div class="side-card">
-      <div class="streak">${icon('flame', 14)}${s ? `Серия: ${esc(plural(s, 'день', 'дня', 'дней'))}` : 'Начни серию сегодня'}</div>
-      <div class="streak-dots" title="Активность за 7 дней">${lastWeek().map(on => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="streak">${icon('flame', 14)}${esc(s ? t('common.side.streak', { n: s }) : t('common.side.streakStart'))}</div>
+      <div class="streak-dots" title="${esc(t('common.side.activity'))}">${lastWeek().map(on => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
     </div>
     ${navLink('settings', ROUTES.settings, active, `<span class="version">v${VERSION}</span>`)}
-    <button class="side-btn" data-theme-toggle data-label="${dark ? 'Светлая тема' : 'Тёмная тема'}" aria-label="${dark ? 'Включить светлую тему' : 'Включить тёмную тему'}">
-      ${icon(dark ? 'sun' : 'moon')}<span class="label">${dark ? 'Светлая тема' : 'Тёмная тема'}</span></button>`;
+    <button class="side-btn" data-theme-toggle data-label="${esc(t(dark ? 'common.side.themeLight' : 'common.side.themeDark'))}" aria-label="${esc(t(dark ? 'common.side.themeToLight' : 'common.side.themeToDark'))}">
+      ${icon(dark ? 'sun' : 'moon')}<span class="label">${esc(t(dark ? 'common.side.themeLight' : 'common.side.themeDark'))}</span></button>`;
 }
 
 function route() {
@@ -76,7 +84,7 @@ function route() {
   renderNav(id);
   main.scrollTop = 0;
   if (document.activeElement?.closest?.('.side')) document.activeElement.blur();
-  document.title = `${ROUTES[id].title} — Interview Prep`;
+  document.title = t('common.app.title', { page: t(ROUTES[id].title) });
   cleanup = ROUTES[id].view(main, params) || null;
   main.classList.remove('route-enter');
   void main.offsetWidth; // restart the entrance animation
@@ -110,11 +118,12 @@ function toggleTheme() {
 async function boot() {
   applyTheme();
   await initI18n(state.settings.lang);
+  applyStaticI18n();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   try {
     await loadBank(resolveContentLang(state.settings.contentLang));
   } catch (err) {
-    main.innerHTML = `<div class="boot">Не удалось загрузить вопросы: ${esc(err.message)}</div>`;
+    main.innerHTML = `<div class="boot">${esc(t('common.app.loadFailed', { message: err.message }))}</div>`;
     return;
   }
   refreshAiStatus();

@@ -5,8 +5,9 @@
 
 import { t, has } from './i18n.js';
 
-const webview = globalThis.window?.chrome?.webview;
-const photino = !webview && typeof globalThis.window?.external?.sendMessage === 'function' ? globalThis.window.external : null;
+// Photino on Windows also runs on WebView2 (chrome.webview exists), so check for Photino's own channel first.
+const photino = typeof globalThis.window?.external?.sendMessage === 'function' ? globalThis.window.external : null;
+const webview = photino ? null : globalThis.window?.chrome?.webview;
 
 /** 'webview2' | 'photino' | null */
 export const platform = webview ? 'webview2' : photino ? 'photino' : null;

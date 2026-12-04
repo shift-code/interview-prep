@@ -3,7 +3,9 @@ import { state, save, card, status, recordAnswer, overrideCorrect, addSession } 
 import { check, aiActive, getAiStatus } from '../checker.js';
 import { gradeOffline, verdictFor } from '../grader.js';
 import { normalize, stem, stemMatch, tokenize, isStop } from '../text.js';
-import { icon, esc, md, ring, catMark, levelTag, shuffle, toast, plural, fmtDuration } from '../ui.js';
+import { icon, esc, md, ring, catMark, levelTag, shuffle, toast, fmtDuration } from '../ui.js';
+import { t, th } from '../i18n.js';
+import { describeError } from '../bridge.js';
 
 // ---------------------------------------------------------------------------------------------
 // Module-level state: the session survives leaving the page, so the user can come back to it
@@ -15,16 +17,16 @@ let compareMode = 'side';   // result screen: 'side' (answer | reference) or 're
 let mounted = null;         // { render } of the live view, null while another page is open
 
 const SIZES = [5, 10, 15, 20, 30];
-const ORDERS = [['weak', 'Сначала слабые'], ['new', 'Только новые'], ['random', 'Случайно']];
+const ORDERS = ['weak', 'new', 'random'];
 const PRIORITY = { weak: 0, learning: 1, new: 2, mastered: 3 };
 const STRONG = 75;
 const SKIP_WAIT_MS = 5000;  // after this, a slow AI check can be replaced by the offline analysis
 
 const PRESETS = [
-  { id: 'warmup', title: 'Быстрая разминка', sub: '5 вопросов, сначала слабые', icon: 'flame', size: 5, order: 'weak' },
-  { id: 'fresh', title: 'Новые вопросы', sub: '10 ещё не отвеченных', icon: 'star', size: 10, order: 'new' },
-  { id: 'mistakes', title: 'Работа над ошибками', sub: 'Только слабые и неуверенные', icon: 'review', size: 10, order: 'mistakes' },
-  { id: 'marathon', title: 'Марафон', sub: '30 вопросов вперемешку', icon: 'target', size: 30, order: 'random' },
+  { id: 'warmup', icon: 'flame', size: 5, order: 'weak' },
+  { id: 'fresh', icon: 'star', size: 10, order: 'new' },
+  { id: 'mistakes', icon: 'review', size: 10, order: 'mistakes' },
+  { id: 'marathon', icon: 'target', size: 30, order: 'random' },
 ];
 
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
@@ -84,7 +86,7 @@ export default function practice(root, params) {
     const ids = params.ids.split(',').filter(id => bank.byId.has(id));
     if (session && !session.saved) finalize(session);
     if (ids.length) start(ids, { cats: [], levels: [0, 1, 2, 3], single: ids.length === 1 });
-    else { session = null; toast('Вопрос не найден'); }
+    else { session = null; toast(t('practice.toast.notFound')); }
     history.replaceState(null, '', '#/practice');
   } else if (params.cats || params.levels) {
     if (session && !session.saved) finalize(session);
@@ -111,7 +113,7 @@ export default function practice(root, params) {
     if (!s || s.phase !== 'answer') return;              // double submit / wrong phase
     const text = giveUp ? '' : s.answer.trim();
     if (!giveUp && text.length < 3) {
-      toast('Напиши хотя бы пару предложений или нажми «Не знаю»');
+      toast(t('practice.answer.tooShort'));
       root.querySelector('[data-answer]')?.focus();
       return;
     }
@@ -124,7 +126,7 @@ export default function practice(root, params) {
     render();
     const q = bank.byId.get(s.ids[s.i]);
     let result;
-    try { result = await check(q, text); } catch (err) { result = { ...gradeOffline(q, text), fallbackReason: err.message }; }
+    try { result = await check(q, text); } catch (err) { result = { ...gradeOffline(q, text), fallbackReason: describeError(err) }; }
     accept(s, token, result);
   }
 
@@ -173,7 +175,7 @@ export default function practice(root, params) {
 
   function startWith(cfg) {
     const ids = pickQuestions(cfg);
-    if (!ids.length) { toast('По выбранным фильтрам вопросов нет'); return; }
+    if (!ids.length) { toast(t('practice.toast.noQuestions')); return; }
     state.settings.cats = cfg.cats;
     state.settings.levels = cfg.levels;
     save();
@@ -184,38 +186,38 @@ export default function practice(root, params) {
   const currentFilters = () => ({ cats: draft.cats ?? state.settings.cats, levels: draft.levels ?? state.settings.levels });
 
   root.onclick = e => {
-    const t = e.target.closest('[data-act],[data-cat],[data-level],[data-size],[data-order],[data-preset],[data-view]');
-    if (!t || t.disabled) return;
+    const el = e.target.closest('[data-act],[data-cat],[data-level],[data-size],[data-order],[data-preset],[data-view]');
+    if (!el || el.disabled) return;
     const s = state.settings;
-    if (t.dataset.cat !== undefined) {
-      const id = t.dataset.cat;
+    if (el.dataset.cat !== undefined) {
+      const id = el.dataset.cat;
       const set = new Set(currentFilters().cats);
       if (id === '*') set.clear(); else set.has(id) ? set.delete(id) : set.add(id);
       draft.cats = [...set];
       return render();
     }
-    if (t.dataset.level !== undefined) {
-      const l = Number(t.dataset.level);
+    if (el.dataset.level !== undefined) {
+      const l = Number(el.dataset.level);
       const set = new Set(currentFilters().levels);
-      if (set.has(l) && set.size === 1) return toast('Нужен хотя бы один уровень');
+      if (set.has(l) && set.size === 1) return toast(t('practice.toast.needLevel'));
       set.has(l) ? set.delete(l) : set.add(l);
       draft.levels = [...set].sort((a, b) => a - b);
       return render();
     }
-    if (t.dataset.size) { s.size = Number(t.dataset.size); save(); return render(); }
-    if (t.dataset.order) { s.order = t.dataset.order; save(); return render(); }
-    if (t.dataset.preset) {
-      const p = PRESETS.find(x => x.id === t.dataset.preset);
-      return startWith({ ...currentFilters(), size: p.size, order: p.order, preset: p.title });
+    if (el.dataset.size) { s.size = Number(el.dataset.size); save(); return render(); }
+    if (el.dataset.order) { s.order = el.dataset.order; save(); return render(); }
+    if (el.dataset.preset) {
+      const p = PRESETS.find(x => x.id === el.dataset.preset);
+      return startWith({ ...currentFilters(), size: p.size, order: p.order, preset: p.id });
     }
-    if (t.dataset.view) {
-      compareMode = t.dataset.view;
+    if (el.dataset.view) {
+      compareMode = el.dataset.view;
       const box = root.querySelector('.pr-compare');
       box?.classList.toggle('mode-ref', compareMode === 'ref');
       box?.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === compareMode));
       return;
     }
-    switch (t.dataset.act) {
+    switch (el.dataset.act) {
       case 'start': return startWith({ ...currentFilters(), size: s.size, order: s.order });
       case 'submit': return submit(false);
       case 'giveup': return submit(true);
@@ -227,7 +229,7 @@ export default function practice(root, params) {
         overrideCorrect(r.id);
         r.result = { ...r.result, score: 100, verdict: 'strong', overridden: true };
         r.fresh = true;
-        toast('Ответ засчитан как верный');
+        toast(t('practice.result.overrideToast'));
         return render();
       }
       case 'quit': return quit(false);
@@ -312,10 +314,10 @@ export default function practice(root, params) {
 
 function tick(root) {
   if (!session) return;
-  const t = root.querySelector('[data-timer]');
-  if (t && session.phase === 'answer') t.textContent = fmtDuration(elapsed(session));
+  const timerEl = root.querySelector('[data-timer]');
+  if (timerEl && session.phase === 'answer') timerEl.textContent = fmtDuration(elapsed(session));
   const w = root.querySelector('[data-wait]');
-  if (w && session.phase === 'checking') w.textContent = `${Math.round((Date.now() - session.checkStartedAt) / 1000)} с`;
+  if (w && session.phase === 'checking') w.textContent = t('practice.checking.seconds', { n: Math.round((Date.now() - session.checkStartedAt) / 1000) });
 }
 
 function autosize(ta) {
@@ -324,24 +326,28 @@ function autosize(ta) {
 }
 
 const HINTS = [
-  [0, '', 'Структура: что это → как работает → когда применять, пример'],
-  [1, 'short', 'Коротковато — добавь, как это работает и зачем'],
-  [15, 'ok', 'Хороший объём для устного ответа'],
-  [160, 'long', 'Развёрнуто — убедись, что главное сказано в начале'],
+  [0, '', 'hintEmpty'],
+  [1, 'short', 'hintShort'],
+  [15, 'ok', 'hintOk'],
+  [160, 'long', 'hintLong'],
 ];
 
 function updateCounter(root) {
   const el = root.querySelector('[data-counter]');
   if (!el || !session) return;
   const n = words(session.answer);
-  const [, tone, text] = HINTS.filter(([min]) => n >= min).at(-1);
+  const [, tone, hintKey] = HINTS.filter(([min]) => n >= min).at(-1);
+  const text = t(`practice.answer.${hintKey}`);
   el.className = `pr-counter ${tone}`;
-  el.innerHTML = n ? `<b class="num">${esc(plural(n, 'слово', 'слова', 'слов'))}</b><span>${esc(text)}</span>` : `<span>${esc(text)}</span>`;
+  el.innerHTML = n ? `<b class="num">${esc(t('practice.answer.words', { n }))}</b><span>${esc(text)}</span>` : `<span>${esc(text)}</span>`;
 }
 
 function engineNote() {
-  if (aiActive()) return `<span class="tag accent">${icon('spark', 12)}&nbsp;Проверка: Claude${getAiStatus().model ? ` · ${esc(getAiStatus().model)}` : ''}</span>`;
-  return `<span class="tag" title="Ответ сравнивается с ключевыми понятиями эталона">Проверка: офлайн-анализ</span>`;
+  if (aiActive()) {
+    const model = getAiStatus().model;
+    return `<span class="tag accent">${icon('spark', 12)}&nbsp;${esc(model ? t('practice.engine.claudeModel', { model }) : t('practice.engine.claude'))}</span>`;
+  }
+  return `<span class="tag" title="${esc(t('practice.engine.offlineTitle'))}">${esc(t('practice.engine.offline'))}</span>`;
 }
 
 function steps() {
@@ -359,17 +365,17 @@ function header() {
   return `<div class="pr-top">
     ${n > 1 ? steps() : ''}
     <div class="pr-top-row">
-      <span class="pr-pos">${n > 1 ? `Вопрос <b class="num">${Math.min(s.i + 1, n)}</b> из <span class="num">${n}</span>` : 'Один вопрос'}</span>
-      ${s.config.preset ? `<span class="tag">${esc(s.config.preset)}</span>` : s.config.retry ? '<span class="tag warn">Повтор слабых</span>' : ''}
+      <span class="pr-pos">${n > 1 ? th('practice.header.position', { cur: Math.min(s.i + 1, n), total: n }) : esc(t('practice.header.single'))}</span>
+      ${s.config.preset ? `<span class="tag">${esc(t(`practice.preset.${s.config.preset}.title`))}</span>` : s.config.retry ? `<span class="tag warn">${esc(t('practice.header.retry'))}</span>` : ''}
       <span class="spacer"></span>
-      <span class="pr-timer" title="Время на вопрос">${icon('clock', 14)}<span class="num" data-timer>${fmtDuration(time)}</span></span>
-      <button class="btn ghost sm" data-act="quit" title="${s.results.length ? 'Завершить и показать итоги' : 'Вернуться к настройкам'}">${icon('x', 14)}Завершить</button>
+      <span class="pr-timer" title="${esc(t('practice.header.timerTitle'))}">${icon('clock', 14)}<span class="num" data-timer>${fmtDuration(time)}</span></span>
+      <button class="btn ghost sm" data-act="quit" title="${esc(s.results.length ? t('practice.header.finishTitleSummary') : t('practice.header.finishTitleSetup'))}">${icon('x', 14)}${esc(t('practice.header.finish'))}</button>
     </div>
-    <div class="pr-confirm" data-confirm hidden role="alertdialog" aria-label="Подтверждение">
-      <span>Черновик ответа не будет проверен.${s.results.length ? ' Уже данные ответы сохранятся.' : ''}</span>
+    <div class="pr-confirm" data-confirm hidden role="alertdialog" aria-label="${esc(t('practice.header.confirmLabel'))}">
+      <span>${esc(s.results.length ? t('practice.header.confirmDraftSaved') : t('practice.header.confirmDraft'))}</span>
       <span class="spacer"></span>
-      <button class="btn sm" data-act="quit-no">Продолжить <kbd>Esc</kbd></button>
-      <button class="btn sm danger" data-act="quit-yes">Завершить</button>
+      <button class="btn sm" data-act="quit-no">${esc(t('practice.header.keep'))} <kbd>Esc</kbd></button>
+      <button class="btn sm danger" data-act="quit-yes">${esc(t('practice.header.confirmFinish'))}</button>
     </div>
   </div>`;
 }
@@ -378,10 +384,10 @@ function header() {
 function questionCard(q, compact = false) {
   const cat = bank.catById.get(q.cat);
   const st = status(q.id), c = card(q.id);
-  const stTag = st === 'new' ? '<span class="tag accent">Новый</span>'
-    : st === 'weak' ? '<span class="tag err">Слабое место</span>'
-    : st === 'mastered' ? '<span class="tag ok">Освоено</span>' : '<span class="tag warn">В процессе</span>';
-  const best = c.best != null && session.phase === 'answer' ? `<span class="faint num" title="Лучший результат">лучший ${c.best}</span>` : '';
+  const stTag = st === 'new' ? `<span class="tag accent">${esc(t('practice.card.statusNew'))}</span>`
+    : st === 'weak' ? `<span class="tag err">${esc(t('practice.card.statusWeak'))}</span>`
+    : st === 'mastered' ? `<span class="tag ok">${esc(t('practice.card.statusMastered'))}</span>` : `<span class="tag warn">${esc(t('practice.card.statusLearning'))}</span>`;
+  const best = c.best != null && session.phase === 'answer' ? `<span class="faint num" title="${esc(t('practice.card.bestTitle'))}">${esc(t('practice.card.best', { n: c.best }))}</span>` : '';
   return `<div class="panel qcard pr-q ${compact ? 'compact' : ''}">
     <div class="meta">${catMark(cat, 's')}<span class="muted">${esc(cat.name)}</span>${levelTag(q.l)}${session.phase === 'answer' ? stTag : ''}<span class="spacer"></span>${best}</div>
     <div class="qtext">${md(q.q)}</div>`;
@@ -404,8 +410,8 @@ function renderSetup(root) {
     const m = poolFor(p.order, cs, lv).length;
     return `<button class="pr-preset" data-preset="${p.id}" ${m ? '' : 'disabled'}>
       <span class="pr-preset-icon">${icon(p.icon, 18)}</span>
-      <b>${p.title}</b><span class="pr-preset-sub">${p.sub}</span>
-      <span class="pr-preset-n num">${m ? `${Math.min(p.size, m)} из ${m}` : 'нет вопросов'}</span>
+      <b>${esc(t(`practice.preset.${p.id}.title`))}</b><span class="pr-preset-sub">${esc(t(`practice.preset.${p.id}.sub`, { n: p.size }))}</span>
+      <span class="pr-preset-n num">${esc(m ? t('practice.preset.count', { n: Math.min(p.size, m), total: m }) : t('practice.preset.none'))}</span>
     </button>`;
   }).join('');
 
@@ -416,38 +422,38 @@ function renderSetup(root) {
 
   const levelChips = LEVELS.map(l => {
     const m = select({ cats: cs, levels: [l.id] }).length;
-    return `<button class="chip ${levels.has(l.id) ? 'on' : ''}" data-level="${l.id}" aria-pressed="${levels.has(l.id)}">${l.name}<span class="faint">${l.exp}</span><span class="pr-count num">${m}</span></button>`;
+    return `<button class="chip ${levels.has(l.id) ? 'on' : ''}" data-level="${l.id}" aria-pressed="${levels.has(l.id)}">${esc(l.name)}<span class="faint">${esc(l.exp)}</span><span class="pr-count num">${m}</span></button>`;
   }).join('');
 
-  let note = `<b class="num">${plural(n, 'вопрос', 'вопроса', 'вопросов')}</b><span class="muted">из ${pool} подходящих · новых ${fresh}</span>`;
-  if (!available.length) note = '<span class="muted">По выбранным направлениям и уровням вопросов нет</span>';
-  else if (!pool && s.order === 'new') note = '<span class="muted">Новых вопросов не осталось — выбери другой порядок</span>';
+  let note = `<b class="num">${esc(t('practice.setup.noteCount', { n }))}</b><span class="muted">${esc(t('practice.setup.noteRest', { pool, fresh }))}</span>`;
+  if (!available.length) note = `<span class="muted">${esc(t('practice.setup.noteEmpty'))}</span>`;
+  else if (!pool && s.order === 'new') note = `<span class="muted">${esc(t('practice.setup.noteNoNew'))}</span>`;
 
   root.innerHTML = `<div class="page page-narrow pr">
-    <div class="page-head"><div><h1>Тренировка</h1><p>Отвечай своими словами, как на собеседовании, и сравнивай с эталоном.</p></div>
+    <div class="page-head"><div><h1>${esc(t('practice.setup.title'))}</h1><p>${esc(t('practice.setup.lead'))}</p></div>
       <div class="actions">${engineNote()}</div></div>
 
-    <div class="pr-section"><span>Быстрый старт</span><span class="faint">по выбранным ниже направлениям и уровням</span></div>
+    <div class="pr-section"><span>${esc(t('practice.setup.quickStart'))}</span><span class="faint">${esc(t('practice.setup.quickStartHint'))}</span></div>
     <div class="pr-presets">${presets}</div>
 
-    <div class="pr-section"><span>Своя сессия</span></div>
+    <div class="pr-section"><span>${esc(t('practice.setup.custom'))}</span></div>
     <div class="panel">
       <div class="setup-block">
-        <div class="label">Направления <span class="faint">${cats.size ? `выбрано ${cats.size}` : 'все'}</span></div>
-        <div class="row"><button class="chip ${cats.size ? '' : 'on'}" data-cat="*" aria-pressed="${!cats.size}">Все направления</button>${catChips}</div>
+        <div class="label">${esc(t('practice.setup.directions'))} <span class="faint">${esc(cats.size ? t('practice.setup.directionsSelected', { n: cats.size }) : t('practice.setup.directionsAllLabel'))}</span></div>
+        <div class="row"><button class="chip ${cats.size ? '' : 'on'}" data-cat="*" aria-pressed="${!cats.size}">${esc(t('practice.setup.allDirections'))}</button>${catChips}</div>
       </div>
       <div class="setup-block">
-        <div class="label">Уровень и стаж</div>
+        <div class="label">${esc(t('practice.setup.levels'))}</div>
         <div class="row">${levelChips}</div>
       </div>
       <div class="setup-block pr-opts">
-        <div><div class="label">Вопросов в сессии</div><div class="seg">${SIZES.map(k => `<button class="${s.size === k ? 'on' : ''}" data-size="${k}">${k}</button>`).join('')}</div></div>
-        <div><div class="label">Порядок</div><div class="seg">${ORDERS.map(([id, t]) => `<button class="${s.order === id ? 'on' : ''}" data-order="${id}">${t}</button>`).join('')}</div></div>
+        <div><div class="label">${esc(t('practice.setup.size'))}</div><div class="seg">${SIZES.map(k => `<button class="${s.size === k ? 'on' : ''}" data-size="${k}">${k}</button>`).join('')}</div></div>
+        <div><div class="label">${esc(t('practice.setup.order'))}</div><div class="seg">${ORDERS.map(id => `<button class="${s.order === id ? 'on' : ''}" data-order="${id}">${esc(t(`practice.order.${id}`))}</button>`).join('')}</div></div>
       </div>
       <div class="setup-block pr-start">
         <div class="pr-start-note">${note}</div>
         <span class="spacer"></span>
-        <button class="btn primary lg" data-act="start" ${pool ? '' : 'disabled'}>${icon('play')}Начать <kbd>Enter</kbd></button>
+        <button class="btn primary lg" data-act="start" ${pool ? '' : 'disabled'}>${icon('play')}${esc(t('practice.setup.start'))} <kbd>Enter</kbd></button>
       </div>
     </div>
   </div>`;
@@ -464,20 +470,20 @@ function renderQuestion(root) {
   root.innerHTML = `<div class="page page-narrow pr">${header()}
     ${questionCard(q)}
       <div class="answer-box pr-answer ${busy ? 'busy' : ''}">
-        <textarea class="textarea" data-answer maxlength="8000" spellcheck="true" aria-label="Твой ответ"
-          placeholder="Твой ответ… Объясни своими словами: что это, как работает, когда применять." ${busy ? 'readonly' : ''}>${esc(busy ? s.pending : s.answer)}</textarea>
+        <textarea class="textarea" data-answer maxlength="8000" spellcheck="true" aria-label="${esc(t('practice.answer.label'))}"
+          placeholder="${esc(t('practice.answer.placeholder'))}" ${busy ? 'readonly' : ''}>${esc(busy ? s.pending : s.answer)}</textarea>
       </div>
       ${busy ? `<div class="pr-checking" role="status">
           <span class="spinner"></span>
-          <span>${ai ? 'Claude анализирует ответ' : 'Анализируем ответ'}…</span><span class="faint num" data-wait>0 с</span>
+          <span>${esc(ai ? t('practice.checking.claude') : t('practice.checking.offline'))}</span><span class="faint num" data-wait>${esc(t('practice.checking.seconds', { n: 0 }))}</span>
           <span class="spacer"></span>
-          ${ai ? `<button class="btn sm pr-skip" data-act="skip-wait" style="--d:${SKIP_WAIT_MS}ms">Не ждать — офлайн-анализ</button>` : ''}
+          ${ai ? `<button class="btn sm pr-skip" data-act="skip-wait" style="--d:${SKIP_WAIT_MS}ms">${esc(t('practice.checking.skip'))}</button>` : ''}
         </div>`
       : `<div class="answer-foot pr-foot">
           <span class="pr-counter" data-counter></span>
           <span class="spacer"></span>
-          <button class="btn ghost" data-act="giveup" title="Показать эталон без проверки">Не знаю</button>
-          <button class="btn primary" data-act="submit">${icon('check')}Проверить <kbd>Ctrl Enter</kbd></button>
+          <button class="btn ghost" data-act="giveup" title="${esc(t('practice.answer.giveUpTitle'))}">${esc(t('practice.answer.giveUp'))}</button>
+          <button class="btn primary" data-act="submit">${icon('check')}${esc(t('practice.answer.submit'))} <kbd>Ctrl Enter</kbd></button>
         </div>`}
     </div></div>`;
 
@@ -491,11 +497,11 @@ function renderQuestion(root) {
 
 // ---------- result ----------
 
-const WORD_RE = /[0-9A-Za-zА-Яа-яЁё_][0-9A-Za-zА-Яа-яЁё_+#]*/g;
+const WORD_RE = /[0-9A-Za-zА-Яа-яЁё_][0-9A-Za-zА-Яа-яЁё_+#]*/g; // i18n-ignore (matches Latin and Cyrillic words)
 
 function stemList(texts) {
   const out = new Set();
-  for (const t of texts) for (const w of tokenize(t)) if (!isStop(w) && w.length >= 3) out.add(stem(w));
+  for (const text of texts) for (const w of tokenize(text)) if (!isStop(w) && w.length >= 3) out.add(stem(w));
   return [...out];
 }
 
@@ -565,38 +571,38 @@ function renderResult(root) {
   const v = verdictFor(result.score);
   const last = s.i + 1 >= s.ids.length;
   const ai = result.engine === 'ai';
-  const engine = ai ? `<span class="tag accent">${icon('spark', 12)}&nbsp;Проверено Claude</span>` : '<span class="tag">Офлайн-анализ</span>';
-  const title = result.overridden ? 'Засчитано вручную' : !answer ? 'Ответ не дан' : v.title;
-  const summary = result.overridden ? 'Ты отметил ответ как верный — вопрос уйдёт на повторение позже.' : result.summary || '';
+  const engine = ai ? `<span class="tag accent">${icon('spark', 12)}&nbsp;${esc(t('practice.result.checkedClaude'))}</span>` : `<span class="tag">${esc(t('practice.result.checkedOffline'))}</span>`;
+  const title = result.overridden ? t('practice.result.overridden') : !answer ? t('practice.result.noAnswer') : v.title;
+  const summary = result.overridden ? t('practice.result.overriddenSummary') : result.summary || '';
 
   let note = '';
-  if (result.fallbackReason) note = `<div class="pr-note warn">${icon('spark', 14)}<span>Claude недоступен: ${esc(result.fallbackReason)}. Ответ оценён офлайн-анализом по ключевым понятиям — оценка может быть грубее.</span></div>`;
-  else if (result.skipped) note = `<div class="pr-note">${icon('clock', 14)}<span>Проверка Claude прервана — использован офлайн-анализ по ключевым понятиям.</span></div>`;
-  else if (!ai && answer && result.score < STRONG) note = `<div class="pr-note">${icon('eye', 14)}<span>Офлайн-анализ ищет ключевые понятия эталона. Если ты сказал то же другими словами — нажми «Мой ответ верный».</span></div>`;
+  if (result.fallbackReason) note = `<div class="pr-note warn">${icon('spark', 14)}<span>${esc(t('practice.result.noteFallback', { reason: result.fallbackReason }))}</span></div>`;
+  else if (result.skipped) note = `<div class="pr-note">${icon('clock', 14)}<span>${esc(t('practice.result.noteSkipped'))}</span></div>`;
+  else if (!ai && answer && result.score < STRONG) note = `<div class="pr-note">${icon('eye', 14)}<span>${esc(t('practice.result.noteOffline'))}</span></div>`;
 
   const covered = result.covered || [], missing = result.missing || [], mistakes = result.mistakes || [];
   const conceptsHtml = answer && (covered.length || missing.length) ? `<div class="pr-concepts">
-      <div class="pr-cbox ok"><div class="section-label">${ai ? 'Что верно' : 'Раскрыто'} <span class="num">${covered.length}</span></div>
-        ${covered.length ? conceptList(covered, 'ok', 'check') : '<div class="faint">Ключевые понятия не прозвучали</div>'}</div>
-      <div class="pr-cbox miss"><div class="section-label">Не хватает <span class="num">${missing.length}</span></div>
-        ${missing.length ? conceptList(missing, 'miss', 'x') : '<div class="faint">Всё основное раскрыто</div>'}</div>
+      <div class="pr-cbox ok"><div class="section-label">${esc(ai ? t('practice.result.coveredAi') : t('practice.result.covered'))} <span class="num">${covered.length}</span></div>
+        ${covered.length ? conceptList(covered, 'ok', 'check') : `<div class="faint">${esc(t('practice.result.coveredNone'))}</div>`}</div>
+      <div class="pr-cbox miss"><div class="section-label">${esc(t('practice.result.missing'))} <span class="num">${missing.length}</span></div>
+        ${missing.length ? conceptList(missing, 'miss', 'x') : `<div class="faint">${esc(t('practice.result.missingNone'))}</div>`}</div>
     </div>` : '';
 
   const n = words(answer);
   const compare = `<div class="pr-compare ${answer ? '' : 'single'} ${compareMode === 'ref' ? 'mode-ref' : ''}">
       <div class="pr-compare-head">
-        <div class="section-label">${answer ? 'Сравнение с эталоном' : 'Эталонный ответ'}</div><span class="spacer"></span>
-        ${answer ? `<div class="seg"><button data-view="side" class="${compareMode === 'side' ? 'on' : ''}">Рядом</button><button data-view="ref" class="${compareMode === 'ref' ? 'on' : ''}">Только эталон</button></div>` : ''}
+        <div class="section-label">${esc(answer ? t('practice.result.compare') : t('practice.result.reference'))}</div><span class="spacer"></span>
+        ${answer ? `<div class="seg"><button data-view="side" class="${compareMode === 'side' ? 'on' : ''}">${esc(t('practice.result.viewSide'))}</button><button data-view="ref" class="${compareMode === 'ref' ? 'on' : ''}">${esc(t('practice.result.viewRef'))}</button></div>` : ''}
       </div>
       <div class="pr-cols">
-        ${answer ? `<div class="pr-col pr-mine"><div class="pr-col-head">Твой ответ<span class="faint num">${esc(plural(n, 'слово', 'слова', 'слов'))} · ${fmtDuration(r.ms)}</span></div>
+        ${answer ? `<div class="pr-col pr-mine"><div class="pr-col-head">${esc(t('practice.result.yourAnswer'))}<span class="faint num">${esc(t('practice.result.wordsTime', { words: t('practice.answer.words', { n }), time: fmtDuration(r.ms) }))}</span></div>
           <div class="yours pr-text" data-hl-answer>${esc(answer)}</div></div>` : ''}
-        <div class="pr-col"><div class="pr-col-head">Эталон</div><div class="reference pr-text" data-hl-ref>${md(q.a)}</div></div>
+        <div class="pr-col"><div class="pr-col-head">${esc(t('practice.result.referenceShort'))}</div><div class="reference pr-text" data-hl-ref>${md(q.a)}</div></div>
       </div>
       <div class="pr-legend">
-        <span><mark class="hl-ok">слово</mark> понятие есть в ответе</span>
-        <span><mark class="hl-miss">слово</mark> понятие упущено</span>
-        ${answer ? '<span><mark class="hl-hit">слово</mark> совпадает с эталоном</span>' : ''}
+        <span><mark class="hl-ok">${esc(t('practice.result.legendWord'))}</mark> ${esc(t('practice.result.legendOk'))}</span>
+        <span><mark class="hl-miss">${esc(t('practice.result.legendWord'))}</mark> ${esc(t('practice.result.legendMiss'))}</span>
+        ${answer ? `<span><mark class="hl-hit">${esc(t('practice.result.legendWord'))}</mark> ${esc(t('practice.result.legendHit'))}</span>` : ''}
       </div>
     </div>`;
 
@@ -605,19 +611,19 @@ function renderResult(root) {
     <section class="panel pr-result" tabindex="-1" aria-live="polite">
       <div class="pr-verdict ${v.tone}">
         <div class="ring-wrap pr-score">${ring(result.score, 76, 7, v.tone)}<b data-score class="num">${result.score}</b></div>
-        <div class="pr-verdict-text"><h3>${title}</h3>${summary ? `<p>${esc(summary)}</p>` : ''}</div>
+        <div class="pr-verdict-text"><h3>${esc(title)}</h3>${summary ? `<p>${esc(summary)}</p>` : ''}</div>
         ${engine}
       </div>
       <div class="pr-body">
         ${note}
         ${conceptsHtml}
-        ${mistakes.length ? `<div><div class="section-label">Ошибки и неточности</div><ul class="ai-list pr-mistakes">${mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+        ${mistakes.length ? `<div><div class="section-label">${esc(t('practice.result.mistakes'))}</div><ul class="ai-list pr-mistakes">${mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
         ${compare}
       </div>
       <div class="pr-actions">
-        ${result.score < STRONG && answer && !result.overridden ? `<button class="btn ghost" data-act="override" title="Если анализ ошибся, а ответ был правильным">${icon('check', 14)}Мой ответ верный</button>` : ''}
+        ${result.score < STRONG && answer && !result.overridden ? `<button class="btn ghost" data-act="override" title="${esc(t('practice.result.overrideTitle'))}">${icon('check', 14)}${esc(t('practice.result.override'))}</button>` : ''}
         <span class="spacer"></span>
-        <button class="btn primary" data-act="next">${last ? 'К итогам' : 'Следующий вопрос'} ${icon('arrowRight', 14)}<kbd>Enter</kbd></button>
+        <button class="btn primary" data-act="next">${esc(last ? t('practice.result.toSummary') : t('practice.result.next'))} ${icon('arrowRight', 14)}<kbd>Enter</kbd></button>
       </div>
     </section></div>`;
 
@@ -647,24 +653,24 @@ function renderSummary(root) {
   const rs = s.results;
   const avg = Math.round(rs.reduce((a, r) => a + r.result.score, 0) / rs.length);
   const v = verdictFor(avg);
-  const by = t => rs.filter(r => toneOf(r.result.score) === t).length;
+  const by = tone => rs.filter(r => toneOf(r.result.score) === tone).length;
   const weak = rs.filter(r => r.result.score < STRONG).length;
   const total = rs.reduce((a, r) => a + r.ms, 0);
   const early = rs.length < s.ids.length;
-  const headline = avg >= STRONG ? 'Отличная сессия' : avg >= 45 ? 'Хороший прогресс' : 'Есть над чем поработать';
+  const headline = avg >= STRONG ? t('practice.summary.headlineStrong') : avg >= 45 ? t('practice.summary.headlineGood') : t('practice.summary.headlineWeak');
 
   const items = rs.map((r, k) => {
-    const q = bank.byId.get(r.id), t = toneOf(r.result.score);
+    const q = bank.byId.get(r.id), tone = toneOf(r.result.score);
     const missing = r.result.missing || [];
-    return `<details class="pr-item ${t}">
-      <summary><span class="pr-badge ${t} num">${r.result.score}</span>
+    return `<details class="pr-item ${tone}">
+      <summary><span class="pr-badge ${tone} num">${r.result.score}</span>
         <span class="pr-item-q">${md(q.q)}</span>
         ${levelTag(q.l)}<span class="faint num pr-item-time">${fmtDuration(r.ms)}</span>${icon('chevron', 14)}</summary>
       <div class="pr-item-body">
-        ${r.result.overridden ? '<div class="faint">Засчитано вручную</div>' : ''}
-        ${missing.length && !r.result.overridden ? `<div><div class="section-label">Не хватало</div>${conceptList(missing, 'miss', 'x')}</div>` : ''}
-        ${r.answer ? `<div><div class="section-label">Твой ответ</div><div class="yours pr-text">${esc(r.answer)}</div></div>` : '<div class="faint">Ответ не дан</div>'}
-        <div><div class="section-label">Эталон</div><div class="reference pr-text">${md(q.a)}</div></div>
+        ${r.result.overridden ? `<div class="faint">${esc(t('practice.result.overridden'))}</div>` : ''}
+        ${missing.length && !r.result.overridden ? `<div><div class="section-label">${esc(t('practice.summary.wasMissing'))}</div>${conceptList(missing, 'miss', 'x')}</div>` : ''}
+        ${r.answer ? `<div><div class="section-label">${esc(t('practice.result.yourAnswer'))}</div><div class="yours pr-text">${esc(r.answer)}</div></div>` : `<div class="faint">${esc(t('practice.result.noAnswer'))}</div>`}
+        <div><div class="section-label">${esc(t('practice.result.referenceShort'))}</div><div class="reference pr-text">${md(q.a)}</div></div>
       </div>
     </details>`;
   }).join('');
@@ -675,22 +681,22 @@ function renderSummary(root) {
     <div class="panel hero pr-hero">
       <div class="ring-wrap pr-score">${ring(avg, 92, 8, v.tone)}<b data-score class="num">${avg}</b></div>
       <div style="flex:1;min-width:0">
-        <h3>${headline}</h3>
-        <p>${early ? `Завершено досрочно · отвечено ${rs.length} из ${s.ids.length}` : plural(rs.length, 'вопрос', 'вопроса', 'вопросов')} · время ${fmtDuration(total)} · в среднем ${fmtDuration(total / rs.length)} на вопрос</p>
+        <h3>${esc(headline)}</h3>
+        <p>${esc(early ? t('practice.summary.lineEarly', { done: rs.length, all: s.ids.length, total: fmtDuration(total), avg: fmtDuration(total / rs.length) }) : t('practice.summary.lineFull', { n: rs.length, total: fmtDuration(total), avg: fmtDuration(total / rs.length) }))}</p>
         <div class="pr-tally">
-          <span class="ok"><b class="num">${by('ok')}</b> сильных</span>
-          <span class="warn"><b class="num">${by('warn')}</b> частично</span>
-          <span class="err"><b class="num">${by('err')}</b> слабых</span>
+          <span class="ok num">${th('practice.summary.tallyStrong', { n: by('ok') })}</span>
+          <span class="warn num">${th('practice.summary.tallyPartial', { n: by('warn') })}</span>
+          <span class="err num">${th('practice.summary.tallyWeak', { n: by('err') })}</span>
         </div>
       </div>
     </div>
-    <div class="pr-section"><span>Разбор ответов</span><span class="faint">нажми на вопрос, чтобы раскрыть</span></div>
+    <div class="pr-section"><span>${esc(t('practice.summary.review'))}</span><span class="faint">${esc(t('practice.summary.reviewHint'))}</span></div>
     <div class="panel pr-items">${items}</div>
     <div class="pr-actions bottom">
       <span class="spacer"></span>
-      ${weak ? `<button class="btn" data-act="retry">${icon('review', 14)}Повторить слабые (${weak})</button>` : ''}
-      ${canRepeat ? `<button class="btn" data-act="same">${icon('play', 14)}Ещё раз так же</button>` : ''}
-      <button class="btn primary" data-act="again">Новая тренировка ${icon('arrowRight', 14)}</button>
+      ${weak ? `<button class="btn" data-act="retry">${icon('review', 14)}${esc(t('practice.summary.retry', { n: weak }))}</button>` : ''}
+      ${canRepeat ? `<button class="btn" data-act="same">${icon('play', 14)}${esc(t('practice.summary.same'))}</button>` : ''}
+      <button class="btn primary" data-act="again">${esc(t('practice.summary.again'))} ${icon('arrowRight', 14)}</button>
     </div></div>`;
 
   if (!s.summaryShown) { s.summaryShown = true; animateScore(root, avg); }

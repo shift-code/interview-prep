@@ -1,0 +1,149 @@
+{
+  "setup": {
+    "title": "Practice",
+    "lead": "Answer in your own words, like in a real interview, and compare with the reference.",
+    "quickStart": "Quick start",
+    "quickStartHint": "uses the topics and levels selected below",
+    "custom": "Custom session",
+    "directions": "Topics",
+    "directionsSelected": "{n} selected",
+    "directionsAllLabel": "all",
+    "allDirections": "All topics",
+    "levels": "Level and experience",
+    "size": "Questions per session",
+    "order": "Order",
+    "start": "Start",
+    "noteCount": { "one": "{n} question", "other": "{n} questions" },
+    "noteRest": "out of {pool} available · {fresh} new",
+    "noteEmpty": "No questions for the selected topics and levels",
+    "noteNoNew": "No new questions left — choose another order"
+  },
+  "order": {
+    "weak": "Weakest first",
+    "new": "New only",
+    "random": "Random"
+  },
+  "preset": {
+    "warmup": {
+      "title": "Quick warm-up",
+      "sub": { "one": "{n} question, weakest first", "other": "{n} questions, weakest first" }
+    },
+    "fresh": {
+      "title": "New questions",
+      "sub": { "one": "{n} not yet answered", "other": "{n} not yet answered" }
+    },
+    "mistakes": {
+      "title": "Fix your mistakes",
+      "sub": "Only weak and uncertain ones"
+    },
+    "marathon": {
+      "title": "Marathon",
+      "sub": { "one": "{n} question, shuffled", "other": "{n} questions, shuffled" }
+    },
+    "count": "{n} of {total}",
+    "none": "no questions"
+  },
+  "engine": {
+    "claude": "Checked by: Claude",
+    "claudeModel": "Checked by: Claude · {model}",
+    "offline": "Checked by: offline analysis",
+    "offlineTitle": "Your answer is compared with the key concepts of the reference"
+  },
+  "header": {
+    "position": "Question <b>{cur}</b> of {total}",
+    "single": "Single question",
+    "retry": "Weak ones again",
+    "timerTitle": "Time on this question",
+    "finish": "Finish",
+    "finishTitleSummary": "Finish and show the summary",
+    "finishTitleSetup": "Back to setup",
+    "confirmLabel": "Confirmation",
+    "confirmDraft": "Your draft answer will not be checked.",
+    "confirmDraftSaved": "Your draft answer will not be checked. Answers already given are saved.",
+    "keep": "Continue",
+    "confirmFinish": "Finish"
+  },
+  "card": {
+    "statusNew": "New",
+    "statusWeak": "Weak spot",
+    "statusMastered": "Mastered",
+    "statusLearning": "In progress",
+    "bestTitle": "Best score",
+    "best": "best {n}"
+  },
+  "answer": {
+    "label": "Your answer",
+    "placeholder": "Your answer… Explain in your own words: what it is, how it works, when to use it.",
+    "words": { "one": "{n} word", "other": "{n} words" },
+    "hintEmpty": "Structure: what it is → how it works → when to use it, an example",
+    "hintShort": "A bit short — add how it works and why",
+    "hintOk": "A good length for a spoken answer",
+    "hintLong": "Detailed — make sure the main point comes first",
+    "giveUp": "I don't know",
+    "giveUpTitle": "Show the reference without checking",
+    "submit": "Check",
+    "tooShort": "Write at least a couple of sentences or click “I don't know”"
+  },
+  "checking": {
+    "claude": "Claude is analyzing your answer…",
+    "offline": "Analyzing your answer…",
+    "seconds": "{n} s",
+    "skip": "Don't wait — offline analysis"
+  },
+  "result": {
+    "checkedClaude": "Checked by Claude",
+    "checkedOffline": "Offline analysis",
+    "overridden": "Marked correct manually",
+    "noAnswer": "No answer given",
+    "overriddenSummary": "You marked this answer as correct — the question will come back for review later.",
+    "noteFallback": "Claude is unavailable: {reason}. Your answer was rated by offline analysis of key concepts — the rating may be rougher.",
+    "noteSkipped": "The Claude check was interrupted — offline analysis of key concepts was used instead.",
+    "noteOffline": "Offline analysis looks for the key concepts of the reference. If you said the same thing in other words, click “My answer is correct”.",
+    "covered": "Covered",
+    "coveredAi": "What is correct",
+    "coveredNone": "No key concepts were mentioned",
+    "missing": "Missing",
+    "missingNone": "All the main points are covered",
+    "mistakes": "Mistakes and inaccuracies",
+    "compare": "Comparison with the reference",
+    "reference": "Reference answer",
+    "viewSide": "Side by side",
+    "viewRef": "Reference only",
+    "yourAnswer": "Your answer",
+    "referenceShort": "Reference",
+    "wordsTime": "{words} · {time}",
+    "legendWord": "word",
+    "legendOk": "concept is in your answer",
+    "legendMiss": "concept is missing",
+    "legendHit": "matches the reference",
+    "override": "My answer is correct",
+    "overrideTitle": "If the analysis got it wrong and your answer was right",
+    "overrideToast": "Answer marked as correct",
+    "toSummary": "To summary",
+    "next": "Next question"
+  },
+  "summary": {
+    "headlineStrong": "Excellent session",
+    "headlineGood": "Good progress",
+    "headlineWeak": "Room for improvement",
+    "lineFull": {
+      "one": "{n} question · time {total} · {avg} per question on average",
+      "other": "{n} questions · time {total} · {avg} per question on average"
+    },
+    "lineEarly": "Finished early · answered {done} of {all} · time {total} · {avg} per question on average",
+    "tallyStrong": { "one": "<b>{n}</b> strong", "other": "<b>{n}</b> strong" },
+    "tallyPartial": { "one": "<b>{n}</b> partial", "other": "<b>{n}</b> partial" },
+    "tallyWeak": { "one": "<b>{n}</b> weak", "other": "<b>{n}</b> weak" },
+    "review": "Answer review",
+    "reviewHint": "click a question to expand",
+    "wasMissing": "Was missing",
+    "retry": "Retry weak ones ({n})",
+    "same": "Same again",
+    "again": "New practice"
+  },
+  "toast": {
+    "notFound": "Question not found",
+    "noQuestions": "No questions match the selected filters",
+    "needLevel": "At least one level is required"
+  }
+}

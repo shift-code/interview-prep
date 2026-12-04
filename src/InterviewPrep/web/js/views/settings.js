@@ -1,36 +1,37 @@
 import { state, save, exportJSON, importJSON, reset, MASTERED_BOX } from '../store.js';
 import { bank, LEVELS } from '../data.js';
-import { hasHost, call } from '../bridge.js';
+import { hasHost, platform, call, describeError } from '../bridge.js';
 import { refreshAiStatus, getAiStatus } from '../checker.js';
-import { icon, esc, toast, plural } from '../ui.js';
+import { icon, esc, toast } from '../ui.js';
 import { applyTheme } from '../main.js';
+import { t, th, fmtDate, LOCALES, CONTENT_LANGS } from '../i18n.js';
+import { VERSION } from '../version.js';
 
-const VERSION = '2.0.0';
-const THEMES = [['system', 'Как в системе', 'overview'], ['dark', 'Тёмная', 'moon'], ['light', 'Светлая', 'sun']];
+const THEMES = [['system', 'overview'], ['dark', 'moon'], ['light', 'sun']];
 const MAX_IMPORT = 20 * 1024 * 1024;
+// key caps are not translated; descriptions are settings.shortcuts.<id>
 const SHORTCUTS = [
-  ['Ctrl K', 'поиск по вопросам'], ['/', 'поиск, когда открыт список вопросов'],
-  ['Ctrl Enter', 'проверить письменный ответ'], ['Enter', 'следующий вопрос'],
-  ['Space', 'показать ответ на карточке'], ['1 – 3', 'оценить карточку'], ['Ctrl Z', 'отменить оценку карточки'],
+  ['Ctrl K', 'search'], ['/', 'searchList'], ['Ctrl Enter', 'check'], ['Enter', 'next'],
+  ['Space', 'show'], ['1 – 3', 'grade'], ['Ctrl Z', 'undo'],
 ];
 
 // Transient UI state of this screen (not persisted).
 const ui = { checking: false, keyMsg: null, testMsg: null, confirmReset: false, confirmRemove: false, pendingImport: null };
 
-const fmtTime = d => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+const fmtTime = d => fmtDate(d, { hour: '2-digit', minute: '2-digit' });
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** Parses and sanity-checks a backup. Returns { data, summary } or throws with a user-facing message. */
 function parseBackup(text) {
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error('Файл повреждён или это не JSON.'); }
-  if (!isObj(data)) throw new Error('В файле нет данных Interview Prep.');
+  try { data = JSON.parse(text); } catch { throw new Error(t('settings.import.errCorrupt')); }
+  if (!isObj(data)) throw new Error(t('settings.import.errNoData'));
   if (data.version !== 2) {
-    throw new Error(data.version == null ? 'Это не файл экспорта Interview Prep: нет поля version.'
-      : `Версия файла ${String(data.version).slice(0, 20)} не поддерживается (ожидается 2).`);
+    throw new Error(data.version == null ? t('settings.import.errNoVersion')
+      : t('settings.import.errVersion', { version: String(data.version).slice(0, 20) }));
   }
-  for (const [k, check, name] of [['cards', isObj, 'объект'], ['favorites', isObj, 'объект'], ['activity', isObj, 'объект'], ['sessions', Array.isArray, 'массив'], ['settings', isObj, 'объект']]) {
-    if (k in data && !check(data[k])) throw new Error(`Поле «${k}» повреждено: ожидается ${name}.`);
+  for (const [k, check, err] of [['cards', isObj, 'errFieldObject'], ['favorites', isObj, 'errFieldObject'], ['activity', isObj, 'errFieldObject'], ['sessions', Array.isArray, 'errFieldArray'], ['settings', isObj, 'errFieldObject']]) {
+    if (k in data && !check(data[k])) throw new Error(t(`settings.import.${err}`, { field: k }));
   }
   const cards = Object.entries(data.cards || {}).filter(([, c]) => isObj(c));
   const known = cards.filter(([id]) => bank.byId.has(id)).length;
@@ -59,7 +60,7 @@ function progressSummary() {
   };
 }
 
-const msg = (m, extra = '') => m ? `<div class="st-msg ${m.tone}" role="${m.tone === 'err' ? 'alert' : 'status'}">${icon(m.tone === 'err' ? 'x' : 'check', 14)}<span>${esc(m.text)}${extra}</span></div>` : '';
+const msg = m => m ? `<div class="st-msg ${m.tone}" role="${m.tone === 'err' ? 'alert' : 'status'}">${icon(m.tone === 'err' ? 'x' : 'check', 14)}<span>${esc(m.text)}</span></div>` : '';
 
 export default function settings(root) {
   let alive = true;
@@ -68,83 +69,102 @@ export default function settings(root) {
     const s = state.settings;
     const ai = getAiStatus();
     if (!hasHost) {
-      return `<div class="st-note">${icon('key', 16)}<div><b>Недоступно в браузере</b>
-        Проверка через Claude работает только в приложении для Windows: ключ хранится и используется нативной частью приложения.
-        Здесь ответы проверяет офлайн-анализ.</div></div>`;
+      return `<div class="st-note">${icon('key', 16)}<div><b>${esc(t('settings.ai.browserTitle'))}</b>
+        ${esc(t('settings.ai.browserText'))}</div></div>`;
     }
     const auto = s.engine !== 'offline';
-    const statusLine = ui.checking ? '<span class="spinner"></span>Проверяем подключение…'
+    const statusLine = ui.checking ? `<span class="spinner"></span>${esc(t('settings.ai.checking'))}`
       : ai.configured
-        ? `<span class="dot on"></span><span>Ключ подключён · модель <b>${esc(ai.model || '—')}</b> · ${ai.source === 'env' ? 'из переменной окружения ANTHROPIC_API_KEY' : 'сохранён в приложении'}</span>`
-        : '<span class="dot"></span><span>Ключ не задан</span>';
-    const note = auto && !ai.configured && !ui.checking ? '<p class="st-warn">Пока ключа нет, ответы проверяет офлайн-анализ.</p>'
-      : !auto && ai.configured ? '<p class="faint st-small">Ключ сохранён, но не используется: выбран офлайн-анализ.</p>' : '';
-    return `<div class="radio-list" role="radiogroup" aria-label="Способ проверки">
+        ? `<span class="dot on"></span><span>${th(ai.source === 'env' ? 'settings.ai.connectedEnv' : 'settings.ai.connectedSaved', { model: ai.model || '—' })}</span>`
+        : `<span class="dot"></span><span>${esc(t('settings.ai.notSet'))}</span>`;
+    const note = auto && !ai.configured && !ui.checking ? `<p class="st-warn">${esc(t('settings.ai.noKeyNote'))}</p>`
+      : !auto && ai.configured ? `<p class="faint st-small">${esc(t('settings.ai.offlineNote'))}</p>` : '';
+    const help = t(ai.storage === 'dpapi' ? 'settings.key.helpDpapi' : ai.storage === 'file' ? 'settings.key.helpFile' : 'settings.key.helpGeneric');
+    return `<div class="radio-list" role="radiogroup" aria-label="${esc(t('settings.engine.label'))}">
         <label class="radio ${auto ? 'on' : ''}"><input type="radio" name="engine" value="auto" ${auto ? 'checked' : ''}>
-          <div>Claude, если подключён<small>Глубокий разбор: что верно, чего не хватает, ошибки. Нужен API-ключ Anthropic, запросы оплачиваются по тарифам API. При сбое сети — автоматически офлайн-анализ.</small></div></label>
+          <div>${esc(t('settings.engine.autoTitle'))}<small>${esc(t('settings.engine.autoDesc'))}</small></div></label>
         <label class="radio ${!auto ? 'on' : ''}"><input type="radio" name="engine" value="offline" ${!auto ? 'checked' : ''}>
-          <div>Только офлайн-анализ<small>Мгновенно и бесплатно, без интернета. Сравнивает ответ с ключевыми понятиями эталона.</small></div></label>
+          <div>${esc(t('settings.engine.offlineTitle'))}<small>${esc(t('settings.engine.offlineDesc'))}</small></div></label>
       </div>
       <div class="status-line st-status" aria-live="polite">${statusLine}
-        ${ai.configured && !ui.checking ? `<span class="spacer"></span><button class="btn ghost sm" data-act="test">Проверить связь</button>` : ''}</div>
+        ${ai.configured && !ui.checking ? `<span class="spacer"></span><button class="btn ghost sm" data-act="test">${esc(t('settings.ai.test'))}</button>` : ''}</div>
       ${msg(ui.testMsg)}${note}
       <form class="st-key" data-keyform autocomplete="off">
-        <label class="st-label" for="st-key">${ai.configured ? 'Заменить ключ' : 'API-ключ Anthropic'}</label>
+        <label class="st-label" for="st-key">${esc(t(ai.configured ? 'settings.key.labelReplace' : 'settings.key.label'))}</label>
         <div class="row">
-          <div class="st-key-field"><input class="input" id="st-key" type="password" data-key placeholder="sk-ant-…" autocomplete="off" spellcheck="false"
+          <div class="st-key-field"><input class="input" id="st-key" type="password" data-key placeholder="${esc(t('settings.key.placeholder'))}" autocomplete="off" spellcheck="false"
             aria-describedby="st-key-help" ${ui.keyMsg?.tone === 'err' ? 'aria-invalid="true"' : ''}>
-            <button type="button" class="btn ghost icon sm" data-act="reveal-key" aria-label="Показать ключ" title="Показать ключ">${icon('eye', 14)}</button></div>
-          <button class="btn" type="submit" data-act="save-key">${icon('key', 14)}Сохранить</button>
+            <button type="button" class="btn ghost icon sm" data-act="reveal-key" aria-label="${esc(t('settings.key.show'))}" title="${esc(t('settings.key.show'))}">${icon('eye', 14)}</button></div>
+          <button class="btn" type="submit" data-act="save-key">${icon('key', 14)}${esc(t('settings.key.save'))}</button>
           ${ai.configured && ai.source === 'settings' ? (ui.confirmRemove
-            ? `<span class="st-confirm-inline">Удалить ключ?<button type="button" class="btn sm danger" data-act="remove-key">Удалить</button><button type="button" class="btn ghost sm" data-act="cancel-remove" data-autofocus>Отмена</button></span>`
-            : `<button type="button" class="btn ghost danger" data-act="ask-remove">Удалить ключ</button>`) : ''}
+            ? `<span class="st-confirm-inline">${esc(t('settings.key.removeAsk'))}<button type="button" class="btn sm danger" data-act="remove-key">${esc(t('settings.key.removeConfirm'))}</button><button type="button" class="btn ghost sm" data-act="cancel-remove" data-autofocus>${esc(t('settings.key.cancel'))}</button></span>`
+            : `<button type="button" class="btn ghost danger" data-act="ask-remove">${esc(t('settings.key.remove'))}</button>`) : ''}
         </div>
         ${msg(ui.keyMsg)}
-        <p class="faint st-small" id="st-key-help">Ключ проверяется перед сохранением и хранится только на этом компьютере в зашифрованном виде (Windows DPAPI). В интерфейс он не возвращается.
-          Получить ключ: console.anthropic.com → API Keys.</p>
+        <p class="faint st-small" id="st-key-help">${esc(help)}</p>
       </form>`;
+  };
+
+  const langBlock = () => {
+    const s = state.settings;
+    const opt = (value, label, current) => `<option value="${esc(value)}" ${current === value ? 'selected' : ''}>${esc(label)}</option>`;
+    return `<div class="st-lang">
+        <div class="st-lang-field"><label class="st-label" for="st-lang-ui">${esc(t('settings.lang.uiLabel'))}</label>
+          <select class="input" id="st-lang-ui" data-lang="lang">${opt('auto', t('settings.lang.uiAuto'), s.lang)}${LOCALES.map(l => opt(l.id, l.label, s.lang)).join('')}</select></div>
+        <div class="st-lang-field"><label class="st-label" for="st-lang-content">${esc(t('settings.lang.contentLabel'))}</label>
+          <select class="input" id="st-lang-content" data-lang="contentLang">${opt('auto', t('settings.lang.contentAuto'), s.contentLang)}${CONTENT_LANGS.map(l => opt(l.id, l.label, s.contentLang)).join('')}</select></div>
+        <p class="faint st-small st-lang-hint">${esc(t('settings.lang.hint', { auto: t('settings.lang.contentAuto') }))}</p>
+      </div>`;
   };
 
   const dataBlock = () => {
     const p = progressSummary();
     const imp = ui.pendingImport;
-    let html = `<p class="faint st-small st-data-sum">${p.tried
-      ? `Сейчас: ${plural(p.tried, 'изученный вопрос', 'изученных вопроса', 'изученных вопросов')}, ${plural(p.answers, 'ответ', 'ответа', 'ответов')}, освоено ${p.mastered}, в избранном ${p.favs}.`
-      : p.favs ? `Сейчас: в избранном ${p.favs}, ответов ещё не было.` : 'Прогресса пока нет.'}</p>
-      <div class="row"><button class="btn" data-act="export">${icon('download', 14)}Экспорт в файл</button>
-        <button class="btn" data-act="import">${icon('upload', 14)}Импорт из файла</button>
-        <span class="spacer"></span><button class="btn ghost danger" data-act="ask-reset" ${ui.confirmReset ? 'hidden' : ''}>Сбросить прогресс…</button>
+    let html = `<p class="faint st-small st-data-sum">${esc(p.tried
+      ? t('settings.data.sumFull', { tried: t('settings.data.tried', { n: p.tried }), answers: t('settings.data.answers', { n: p.answers }), mastered: p.mastered, favs: p.favs })
+      : p.favs ? t('settings.data.sumFavs', { favs: p.favs }) : t('settings.data.sumNone'))}</p>
+      <div class="row"><button class="btn" data-act="export">${icon('download', 14)}${esc(t('settings.data.export'))}</button>
+        <button class="btn" data-act="import">${icon('upload', 14)}${esc(t('settings.data.import'))}</button>
+        <span class="spacer"></span><button class="btn ghost danger" data-act="ask-reset" ${ui.confirmReset ? 'hidden' : ''}>${esc(t('settings.data.reset'))}</button>
         <input type="file" accept=".json,application/json" data-file hidden></div>`;
     if (imp) {
       const s = imp.summary;
+      const params = { cards: t('settings.data.cards', { n: s.cards }), known: s.known, favs: s.favs, sessions: t('settings.data.sessions', { n: s.sessions }) };
       html += `<div class="st-confirm" role="alertdialog" aria-labelledby="st-imp-h">
-        <b id="st-imp-h">Импортировать «${esc(imp.name)}»?</b>
-        <p>В файле: ${plural(s.cards, 'карточка', 'карточки', 'карточек')}${s.cards !== s.known ? ` (из них в текущей базе ${s.known})` : ''},
-          ${s.favs} в избранном, ${plural(s.sessions, 'сессия', 'сессии', 'сессий')}. Текущий прогресс будет <b>заменён</b>.</p>
-        <div class="row"><button class="btn primary" data-act="do-import" data-autofocus>Заменить прогресс</button>
-          <button class="btn ghost" data-act="cancel-import">Отмена</button></div></div>`;
+        <b id="st-imp-h">${esc(t('settings.import.title', { name: imp.name }))}</b>
+        <p>${th(s.cards !== s.known ? 'settings.import.bodyPartial' : 'settings.import.body', params)}</p>
+        <div class="row"><button class="btn primary" data-act="do-import" data-autofocus>${esc(t('settings.import.confirm'))}</button>
+          <button class="btn ghost" data-act="cancel-import">${esc(t('settings.import.cancel'))}</button></div></div>`;
     }
     if (ui.confirmReset) {
       html += `<div class="st-confirm danger" role="alertdialog" aria-labelledby="st-reset-h">
-        <b id="st-reset-h">Удалить весь прогресс?</b>
-        <p>${p.tried || p.favs ? `Будут удалены ответы по ${plural(p.tried, 'вопросу', 'вопросам', 'вопросам')}, история ${plural(p.sessions, 'сессии', 'сессий', 'сессий')}, серия и ${p.favs} в избранном.` : 'Будут удалены история и избранное.'}
-          Настройки сохранятся. Отменить это нельзя — сначала можно сделать экспорт.</p>
-        <div class="row"><button class="btn danger-solid" data-act="do-reset">Удалить прогресс</button>
-          <button class="btn" data-act="export">${icon('download', 14)}Сначала экспорт</button>
-          <button class="btn ghost" data-act="cancel-reset" data-autofocus>Отмена</button></div></div>`;
+        <b id="st-reset-h">${esc(t('settings.reset.title'))}</b>
+        <p>${esc(p.tried || p.favs
+          ? t('settings.reset.body', { questions: t('settings.reset.questions', { n: p.tried }), sessions: t('settings.reset.sessions', { n: p.sessions }), favs: p.favs })
+          : t('settings.reset.bodyEmpty'))}</p>
+        <div class="row"><button class="btn danger-solid" data-act="do-reset">${esc(t('settings.reset.confirm'))}</button>
+          <button class="btn" data-act="export">${icon('download', 14)}${esc(t('settings.reset.exportFirst'))}</button>
+          <button class="btn ghost" data-act="cancel-reset" data-autofocus>${esc(t('settings.reset.cancel'))}</button></div></div>`;
     }
     return html;
+  };
+
+  const dataLocation = () => {
+    const ai = getAiStatus();
+    if (!hasHost) return t('settings.about.dataBrowser');
+    if (ai.dataDir) return th('settings.about.dataDir', { dir: ai.dataDir });
+    return t(platform === 'photino' ? 'settings.about.dataPhotino' : 'settings.about.dataWebview2') && th(platform === 'photino' ? 'settings.about.dataPhotino' : 'settings.about.dataWebview2');
   };
 
   const aboutBlock = () => {
     const perLevel = LEVELS.map(l => `${l.name} ${bank.questions.filter(q => q.l === l.id).length}`).join(' · ');
     return `<dl class="st-about">
-        <dt>Версия</dt><dd>Interview Prep ${VERSION}${hasHost ? '' : ' · браузерный режим разработки'}</dd>
-        <dt>База</dt><dd>${plural(bank.questions.length, 'вопрос', 'вопроса', 'вопросов')} в ${plural(bank.categories.length, 'направлении', 'направлениях', 'направлениях')}<br><span class="faint">${perLevel}</span></dd>
-        <dt>Данные</dt><dd>${hasHost ? 'Локально, в профиле WebView2: <code>%LOCALAPPDATA%\\InterviewPrep</code>' : 'В localStorage этого браузера'}</dd>
+        <dt>${esc(t('settings.about.version'))}</dt><dd>${esc(t(hasHost ? 'settings.about.versionValue' : 'settings.about.versionDev', { version: VERSION }))}</dd>
+        <dt>${esc(t('settings.about.base'))}</dt><dd>${esc(t('settings.about.baseValue', { questions: t('settings.about.questions', { n: bank.questions.length }), categories: t('settings.about.categories', { n: bank.categories.length }) }))}<br><span class="faint">${esc(perLevel)}</span></dd>
+        <dt>${esc(t('settings.about.data'))}</dt><dd>${dataLocation()}</dd>
       </dl>
-      <div class="st-label">Горячие клавиши</div>
-      <dl class="st-keys">${SHORTCUTS.map(([k, d]) => `<dt>${k.split(' ').map(x => (x === '–' ? '–' : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${d}</dd>`).join('')}</dl>`;
+      <div class="st-label">${esc(t('settings.about.shortcuts'))}</div>
+      <dl class="st-keys">${SHORTCUTS.map(([k, id]) => `<dt>${k.split(' ').map(x => (x === '–' ? '–' : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(t(`settings.shortcuts.${id}`))}</dd>`).join('')}</dl>`;
   };
 
   const render = (autofocus = false) => {

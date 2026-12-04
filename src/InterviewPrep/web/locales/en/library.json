@@ -1,0 +1,61 @@
+{
+  "title": "Questions",
+  "subtitle": "The whole bank with model answers. Search across questions and answers.",
+  "search": {
+    "placeholder": "Search questions and answers",
+    "label": "Search questions and answers"
+  },
+  "filter": {
+    "category": "Topic",
+    "allCategories": "All topics",
+    "status": "Status",
+    "level": "Level",
+    "reset": "Reset filters"
+  },
+  "status": {
+    "all": "Any status",
+    "new": "New",
+    "learning": "Learning",
+    "weak": "Weak",
+    "mastered": "Mastered",
+    "fav": "Favorites"
+  },
+  "state": {
+    "new": "New",
+    "learning": "Learning",
+    "weak": "Weak",
+    "mastered": "Mastered"
+  },
+  "total": {
+    "all": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "of": {
+      "one": "{n} question of {total}",
+      "other": "{n} questions of {total}"
+    }
+  },
+  "fav": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "answer": {
+    "region": "Model answer",
+    "practice": "Answer in writing"
+  },
+  "empty": {
+    "favTitle": "No favorites yet",
+    "favText": "Star questions to build your own set for review.",
+    "noQuery": "Nothing found for \"{query}\"",
+    "noFilters": "No questions match the selected filters",
+    "hint": "Check the spelling or try a synonym.",
+    "hintFilters": "Check the spelling, try a synonym or reset the filters.",
+    "clearSearch": "Clear search"
+  },
+  "partial": "Not all the words of your query appear together, so these questions match only some of them.",
+  "more": {
+    "show": "Show {n} more",
+    "left": "of {n}"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "verdict": {
+    "strong": "Strong answer",
+    "partial": "Partly correct",
+    "weak": "Needs work",
+    "none": "No answer given",
+    "overridden": "Marked correct manually"
+  },
+  "note": {
+    "giveUp": "No answer given — study the reference answer and try again later.",
+    "tooShort": "The answer is too short — in an interview you need to develop your thought.",
+    "expand": "Try to answer in more detail: a definition, how it works, an example.",
+    "noConcepts": "None of the key concepts came up. Compare your answer with the reference.",
+    "keywordList": "This looks like a list of terms — explain in your own words how it works and why.",
+    "good": "The main points are covered.",
+    "gaps": "Some important points are missing — see what is not covered."
+  },
+  "err": {
+    "badAiReply": "invalid reply from Claude"
+  }
+}

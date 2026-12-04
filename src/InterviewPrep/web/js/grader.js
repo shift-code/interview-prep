@@ -8,19 +8,21 @@
 // with penalties for answers that are too short or just restate the question.
 
 import { normalize, stem, stems, stemMatch, tokenize, isStop } from './text.js';
+import { t } from './i18n.js';
 
-const GIVE_UP = /^(?:(?:я\s+)?(?:не\s*знаю|не\s*помню|забыл[аи]?|не\s*уверен[а]?)(?:\s*,?\s*(?:честно|точно|если\s+честно))?|хз|пас|без\s*понятия|понятия\s+не\s+имею|i\s+do\s*n.?t\s+know|dunno|no\s+idea|idk|\?+|-+)$/i;
+// Give-up phrases in Russian and English; matched against the whole (trimmed, lower-cased) answer.
+const GIVE_UP = /^(?:(?:я\s+)?(?:не\s*знаю|не\s*помню|забыл[аи]?|не\s*уверен[а]?)(?:\s*,?\s*(?:честно|точно|если\s+честно))?|хз|пас|без\s*понятия|понятия\s+не\s+имею|(?:i\s+)?(?:do\s*n.?t|do\s+not)\s+know|dunno|(?:i\s+have\s+)?no\s+idea|idk|skip|pass|\?+|-+)$/i; // i18n-ignore
 
-/** «не знаю», «хз», «?», «I don't know» and similar: the user gave up rather than answered. */
+/** «не знаю», «хз», «?», «I don't know», «idk», «skip» and similar: the user gave up rather than answered. */
 export const isGiveUp = text => {
-  const t = String(text ?? '').trim().toLowerCase().replace(/ё/g, 'е').replace(/[\s.!…)(]+$/u, '').trim();
-  return !t || GIVE_UP.test(t);
+  const s = String(text ?? '').trim().toLowerCase().replace(/ё/g, 'е').replace(/[\s.!…)(]+$/u, '').trim(); // i18n-ignore
+  return !s || GIVE_UP.test(s);
 };
 
 export const VERDICTS = [
-  { min: 75, id: 'strong', title: 'Сильный ответ', tone: 'ok' },
-  { min: 45, id: 'partial', title: 'Частично верно', tone: 'warn' },
-  { min: 0, id: 'weak', title: 'Нужно подтянуть', tone: 'err' },
+  { min: 75, id: 'strong', tone: 'ok', get title() { return t('grader.verdict.strong'); } },
+  { min: 45, id: 'partial', tone: 'warn', get title() { return t('grader.verdict.partial'); } },
+  { min: 0, id: 'weak', tone: 'err', get title() { return t('grader.verdict.weak'); } },
 ];
 export const verdictFor = score => VERDICTS.find(v => score >= v.min) ?? VERDICTS.at(-1); // NaN / undefined → weak
 
@@ -31,7 +33,7 @@ function hasStem(pool, s) {
 
 // Keys are stored as stems («экранир»). For display, find how the reference answer spells them
 // («экранирование»), so the user sees real words; fall back to the stem itself.
-const WORD = /[0-9A-Za-zА-Яа-яЁё_][0-9A-Za-zА-Яа-яЁё_+#.\-]*/g;
+const WORD = /[0-9A-Za-zА-Яа-яЁё_][0-9A-Za-zА-Яа-яЁё_+#.\-]*/g; // i18n-ignore
 
 function conceptLabel(concept, reference) {
   const words = (reference.replace(/```[\s\S]*?```/g, ' ').match(WORD) || [])
@@ -73,7 +75,7 @@ function deriveConcepts(reference = '') {
 
 const CODE = /```|[{};=]|=>|\w\(.*\)|\b(?:def|function|return|class|func|fn|var|let|const|select|from)\b/i;
 // Russian verb forms: «работает», «выполняется», «запомнил», «хранить»… Used only to recognise a sentence.
-const RU_VERB = /(ает|яет|ует|еет|ит|ют|ят|ится|ется|ются|ятся|атся|ать|ять|ить|еть|ил|ила|ило|или|ал|ала|али|ял|яла|ешь|ишь)$/;
+const RU_VERB = /(ает|яет|ует|еет|ит|ют|ят|ится|ется|ются|ятся|атся|ать|ять|ить|еть|ил|ила|ило|или|ал|ала|али|ял|яла|ешь|ишь)$/; // i18n-ignore
 
 /** Share of function words («и», «в», «the», «is»…) in a text: ~0 for a bare list of terms, 0.2+ for sentences. */
 function stopShare(text) {
@@ -101,12 +103,12 @@ export function gradeOffline(question, answerText) {
   const concepts = question.k?.length ? question.k : deriveConcepts(reference);
 
   if (isGiveUp(answer)) {
-    return result(0, [], concepts.map(c => conceptLabel(c, question.a)), 'Ответ не дан — изучи эталон и попробуй ещё раз позже.');
+    return result(0, [], concepts.map(c => conceptLabel(c, question.a)), t('grader.note.giveUp'));
   }
 
   const questionStems = new Set(stems(question.q));
   // «байт-код», «call-stack»: also try the hyphenated word written together («байткод»)
-  const joined = (answer.match(/[0-9a-zа-яё]+(?:-[0-9a-zа-яё]+)+/gi) || []).map(w => w.replace(/-/g, '')).join(' ');
+  const joined = (answer.match(/[0-9a-zа-яё]+(?:-[0-9a-zа-яё]+)+/gi) || []).map(w => w.replace(/-/g, '')).join(' '); // i18n-ignore
   const answerList = stems(answer);
   const answerStems = new Set([...answerList, ...stems(joined)]);
   const answerTokens = new Set([...tokenize(answer), ...tokenize(joined)]);
@@ -123,17 +125,17 @@ export function gradeOffline(question, answerText) {
 
   let raw = 0.8 * coverage + 0.2 * overlap;
   const notes = [];
-  if (ownWords.length < 4) { raw *= 0.35; notes.push('Ответ слишком короткий — на собеседовании нужно раскрыть мысль.'); }
-  else if (ownWords.length < 8 && coverage < 1) { raw *= 0.8; notes.push('Попробуй ответить развёрнутее: определение, как работает, пример.'); }
-  if (ownWords.length >= 4 && coverage === 0) notes.push('Ключевые понятия не прозвучали. Сравни свой ответ с эталоном.');
+  if (ownWords.length < 4) { raw *= 0.35; notes.push(t('grader.note.tooShort')); }
+  else if (ownWords.length < 8 && coverage < 1) { raw *= 0.8; notes.push(t('grader.note.expand')); }
+  if (ownWords.length >= 4 && coverage === 0) notes.push(t('grader.note.noConcepts'));
   if (raw > 0.55 && isKeywordList(answer, reference)) {
     raw = 0.55;
-    notes.push('Похоже на перечень терминов — объясни своими словами, как это работает и зачем.');
+    notes.push(t('grader.note.keywordList'));
   }
 
   const score = Math.max(0, Math.min(100, Math.round(raw * 100)));
   if (!notes.length) {
-    notes.push(score >= 75 ? 'Основные моменты раскрыты.' : 'Часть важных моментов упущена — посмотри, чего не хватает.');
+    notes.push(t(score >= 75 ? 'grader.note.good' : 'grader.note.gaps'));
   }
   return result(score, covered, missing, notes.join(' '));
 }

@@ -1,16 +1,14 @@
 import { bank, LEVELS, select } from '../data.js';
 import { state, card, status, isDue, streak, today } from '../store.js';
-import { icon, ring, pct, catMark, esc, plural, shuffle } from '../ui.js';
+import { icon, ring, pct, catMark, esc, shuffle } from '../ui.js';
 import { verdictFor } from '../grader.js';
 import { navigate } from '../main.js';
+import { t as tr, th, fmtDate, intlLocale } from '../i18n.js';
 
 // ---------- shared stats (also used by progress.js) ----------
 
 const DAY = 86_400_000;
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-
-/** Plural word without the number: word(5, 'день', 'дня', 'дней') → 'дней'. */
-export const word = (n, one, few, many) => plural(n, one, few, many).replace(/^\S+\s/, '');
+const cap = s => s.charAt(0).toLocaleUpperCase(intlLocale()) + s.slice(1);
 
 /** Status counts plus the average of the last written-answer scores in a list of questions. */
 export function tally(list) {
@@ -28,8 +26,8 @@ export function tally(list) {
 /** Segmented bar: mastered / learning / weak as shares of the whole list; the rest is «new». */
 export function stack(t, cls = '') {
   const seg = (n, tone) => (n ? `<i class="${tone}" style="width:${((n * 100) / t.total).toFixed(2)}%"></i>` : '');
-  const tip = `Освоено ${t.mastered} · В процессе ${t.learning} · Слабые ${t.weak} · Новые ${t.new}`;
-  return `<div class="ov-stack ${cls}" title="${tip}">${seg(t.mastered, 'ok')}${seg(t.learning, 'warn')}${seg(t.weak, 'err')}</div>`;
+  const tip = tr('overview.stack.tip', { mastered: t.mastered, learning: t.learning, weak: t.weak, fresh: t.new });
+  return `<div class="ov-stack ${cls}" title="${esc(tip)}">${seg(t.mastered, 'ok')}${seg(t.learning, 'warn')}${seg(t.weak, 'err')}</div>`;
 }
 
 /** Session average weighted by the number of questions in each session. */
@@ -95,10 +93,10 @@ export const plainQ = q => q.q.replace(/```[\s\S]*?```/g, ' … ').replace(/`/g,
 
 export function whenNext(ts) {
   const d = daysBetween(new Date(), new Date(ts));
-  if (d <= 0) return 'сегодня';
-  if (d === 1) return 'завтра';
-  if (d === 2) return 'послезавтра';
-  return `через ${plural(d, 'день', 'дня', 'дней')}`;
+  if (d <= 0) return tr('overview.when.today');
+  if (d === 1) return tr('overview.when.tomorrow');
+  if (d === 2) return tr('overview.when.dayAfter');
+  return tr('overview.when.inDays', { n: d });
 }
 
 // ---------- heatmap ----------
@@ -115,20 +113,22 @@ function heatmap(weeks = 20) {
       const prev = addDays(d, -7);
       const newMonth = col === 0 ? d.getDate() <= 14 : prev.getMonth() !== d.getMonth();
       if (newMonth && col - lastLabelCol >= 3) {
-        months.push(`<span class="mon" style="grid-column:${col + 2} / span 3">${MONTHS[d.getMonth()]}</span>`);
+        months.push(`<span class="mon" style="grid-column:${col + 2} / span 3">${esc(fmtDate(d, { month: 'short' }).replace(/\.$/, ''))}</span>`);
         lastLabelCol = col;
       }
     }
     const n = state.activity[today(d)] || 0;
     total += n; if (n) active++;
     const lvl = n === 0 ? 0 : n < 5 ? 1 : n < 12 ? 2 : n < 25 ? 3 : 4;
-    const label = d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
-    cells.push(`<i class="h${lvl}${d < end ? '' : ' today'}" style="grid-area:${row + 2} / ${col + 2}" title="${label}: ${n ? plural(n, 'ответ', 'ответа', 'ответов') : 'нет ответов'}"></i>`);
+    const label = fmtDate(d, { weekday: 'short', day: 'numeric', month: 'long' });
+    const tip = n ? tr('overview.heat.cell', { date: label, n }) : tr('overview.heat.cellNone', { date: label });
+    cells.push(`<i class="h${lvl}${d < end ? '' : ' today'}" style="grid-area:${row + 2} / ${col + 2}" title="${esc(tip)}"></i>`);
   }
-  const days = ['Пн', '', 'Ср', '', 'Пт', '', ''].map((t, r) => (t ? `<span class="wd" style="grid-area:${r + 2} / 1">${t}</span>` : '')).join('');
+  const monday = new Date(2024, 0, 1); // any Monday: rows run Monday..Sunday, labels on Mon / Wed / Fri
+  const days = [0, 2, 4].map(r => `<span class="wd" style="grid-area:${r + 2} / 1">${esc(cap(fmtDate(addDays(monday, r), { weekday: 'short' }).replace(/\.$/, '')))}</span>`).join('');
   return {
     total, active,
-    html: `<div class="ov-heat" role="img" aria-label="Активность по дням">${months.join('')}${days}${cells.join('')}</div>`,
+    html: `<div class="ov-heat" role="img" aria-label="${esc(tr('overview.heat.aria'))}">${months.join('')}${days}${cells.join('')}</div>`,
   };
 }
 
@@ -139,37 +139,39 @@ const levelName = id => LEVELS.find(l => l.id === id)?.name ?? '';
 function firstRun(root) {
   const qs = bank.questions;
   root.innerHTML = `<div class="page">
-    <div class="page-head"><div><h1>Обзор</h1><p>${plural(qs.length, 'вопрос', 'вопроса', 'вопросов')} · ${plural(bank.categories.length, 'направление', 'направления', 'направлений')} · ${plural(LEVELS.length, 'уровень', 'уровня', 'уровней')}</p></div></div>
+    <div class="page-head"><div><h1>${esc(tr('overview.title'))}</h1><p>${esc(tr('overview.head.firstRun', {
+      questions: tr('overview.count.questions', { n: qs.length }),
+      categories: tr('overview.count.categories', { n: bank.categories.length }),
+      levels: tr('overview.count.levels', { n: LEVELS.length }) }))}</p></div></div>
 
     <div class="panel ov-welcome">
       <div class="ov-welcome-main">
-        <h3>Готовься к собеседованию системно</h3>
-        <p>Отвечай на вопросы своими словами, как на настоящем интервью. Ответ сверяется с ключевыми понятиями эталона,
-          а интервальное повторение возвращает вопрос как раз тогда, когда он начинает забываться.</p>
+        <h3>${esc(tr('overview.welcome.title'))}</h3>
+        <p>${esc(tr('overview.welcome.text'))}</p>
         <div class="row ov-actions">
-          <button class="btn primary lg" data-go="practice">${icon('play')}Начать тренировку</button>
-          <button class="btn lg" data-quick title="5 случайных вопросов уровней Стажёр и Junior">${icon('spark')}Быстрый старт · 5 вопросов</button>
-          <button class="btn ghost lg" data-go="library">${icon('library')}Посмотреть базу</button>
+          <button class="btn primary lg" data-go="practice">${icon('play')}${esc(tr('overview.welcome.start'))}</button>
+          <button class="btn lg" data-quick title="${esc(tr('overview.welcome.quickTitle'))}">${icon('spark')}${esc(tr('overview.welcome.quick'))}</button>
+          <button class="btn ghost lg" data-go="library">${icon('library')}${esc(tr('overview.welcome.browse'))}</button>
         </div>
       </div>
       <ol class="ov-steps">
-        <li><b>Выбери направление и уровень</b><span>от стажёра до senior — вопросы подобраны по стажу</span></li>
-        <li><b>Отвечай письменно</b><span>получишь балл, раскрытые и упущенные понятия, эталонный ответ</span></li>
-        <li><b>Повторяй по расписанию</b><span>вопрос считается освоенным после нескольких уверенных ответов подряд</span></li>
+        <li><b>${esc(tr('overview.steps.pick.title'))}</b><span>${esc(tr('overview.steps.pick.text'))}</span></li>
+        <li><b>${esc(tr('overview.steps.answer.title'))}</b><span>${esc(tr('overview.steps.answer.text'))}</span></li>
+        <li><b>${esc(tr('overview.steps.repeat.title'))}</b><span>${esc(tr('overview.steps.repeat.text'))}</span></li>
       </ol>
     </div>
 
-    <h2>С какого уровня начать</h2>
+    <h2>${esc(tr('overview.welcome.levels'))}</h2>
     <div class="grid g4">${LEVELS.map(l => {
       const n = qs.filter(q => q.l === l.id).length;
       return `<button class="panel ov-level" style="--c:var(--lvl${l.id})" data-level="${l.id}">
-        <b>${l.name}</b><span class="faint">${l.exp}</span>
-        <span class="ov-level-foot muted num">${plural(n, 'вопрос', 'вопроса', 'вопросов')}${icon('arrowRight', 14)}</span></button>`;
+        <b>${esc(l.name)}</b><span class="faint">${esc(l.exp)}</span>
+        <span class="ov-level-foot muted num">${esc(tr('overview.count.questions', { n }))}${icon('arrowRight', 14)}</span></button>`;
     }).join('')}</div>
 
-    <h2>Направления</h2>
+    <h2>${esc(tr('overview.categories'))}</h2>
     <div class="ov-cats">${bank.categories.map(c => `<button class="panel ov-cat" data-cat="${c.id}">
-      ${catMark(c)}<span class="ov-cat-name">${esc(c.name)}<small>${plural(c.questions.length, 'вопрос', 'вопроса', 'вопросов')}</small></span></button>`).join('')}</div>
+      ${catMark(c)}<span class="ov-cat-name">${esc(c.name)}<small>${esc(tr('overview.count.questions', { n: c.questions.length }))}</small></span></button>`).join('')}</div>
   </div>`;
 }
 
@@ -179,13 +181,11 @@ function nextStep(all, due) {
     const weakDue = due.filter(q => status(q.id) === 'weak').length;
     return {
       tone: 'accent',
-      title: `На повторение ${plural(due.length, 'вопрос', 'вопроса', 'вопросов')}`,
-      text: weakDue
-        ? `Из них ${plural(weakDue, 'слабый', 'слабых', 'слабых')} — ${weakDue === 1 ? 'его' : 'их'} стоит закрепить в первую очередь. Повторение занимает пару минут.`
-        : 'Вопросы вернулись по расписанию интервального повторения. Повтори, пока ответы не забылись.',
+      title: tr('overview.next.dueTitle', { n: due.length }),
+      text: weakDue ? tr('overview.next.dueWeak', { n: weakDue }) : tr('overview.next.dueText'),
       actions: [
-        `<button class="btn primary lg" data-go="review">${icon('review')}Повторить карточками</button>`,
-        `<button class="btn lg" data-ids="${esc(due.slice(0, size).map(q => q.id).join(','))}">${icon('practice')}Ответить письменно</button>`,
+        `<button class="btn primary lg" data-go="review">${icon('review')}${esc(tr('overview.next.reviewCards'))}</button>`,
+        `<button class="btn lg" data-ids="${esc(due.slice(0, size).map(q => q.id).join(','))}">${icon('practice')}${esc(tr('overview.next.answerWritten'))}</button>`,
       ],
     };
   }
@@ -196,13 +196,11 @@ function nextStep(all, due) {
   const freshPool = fresh.length ? fresh : bank.questions.filter(q => status(q.id) === 'new');
   return {
     tone: 'ok',
-    title: 'Повторения на сегодня закончены',
-    text: `${nextAt ? `Следующие вопросы вернутся ${whenNext(nextAt)}. ` : ''}${all.new
-      ? `Самое время взять новые: впереди ещё ${plural(all.new, 'вопрос', 'вопроса', 'вопросов')}.`
-      : 'Все вопросы базы пройдены — продолжай повторять, чтобы закрепить.'}`,
+    title: tr('overview.next.doneTitle'),
+    text: tr(`overview.next.${all.new ? 'doneNew' : 'doneAll'}${nextAt ? 'When' : ''}`, { when: nextAt ? whenNext(nextAt) : '', n: all.new }),
     actions: [
-      `<button class="btn primary lg" data-go="practice">${icon('play')}Новая тренировка</button>`,
-      freshPool.length ? `<button class="btn lg" data-fresh="${freshPool.length}">${icon('spark')}${plural(Math.min(size, freshPool.length), 'новый вопрос', 'новых вопроса', 'новых вопросов')}</button>` : '',
+      `<button class="btn primary lg" data-go="practice">${icon('play')}${esc(tr('overview.next.newPractice'))}</button>`,
+      freshPool.length ? `<button class="btn lg" data-fresh="${freshPool.length}">${icon('spark')}${esc(tr('overview.next.freshBtn', { n: Math.min(size, freshPool.length) }))}</button>` : '',
     ],
     freshPool,
   };
@@ -238,81 +236,89 @@ export default function overview(root) {
     .sort((a, b) => card(a.id).last - card(b.id).last).slice(0, 4);
 
   const kpi = (label, value, unit, sub, extra = '') =>
-    `<div class="panel kpi ov-kpi"><div class="label">${label}</div><div class="value">${value}${unit ? `<small>${unit}</small>` : ''}${extra}</div><div class="sub">${sub}</div></div>`;
+    `<div class="panel kpi ov-kpi"><div class="label">${esc(label)}</div><div class="value">${value}${unit ? `<small>${esc(unit)}</small>` : ''}${extra}</div><div class="sub">${esc(sub)}</div></div>`;
 
   root.innerHTML = `<div class="page">
-    <div class="page-head"><div><h1>Обзор</h1><p>${plural(qs.length, 'вопрос', 'вопроса', 'вопросов')} · ${plural(bank.categories.length, 'направление', 'направления', 'направлений')} · начато ${all.started}</p></div></div>
+    <div class="page-head"><div><h1>${esc(tr('overview.title'))}</h1><p>${esc(tr('overview.head.main', {
+      questions: tr('overview.count.questions', { n: qs.length }),
+      categories: tr('overview.count.categories', { n: bank.categories.length }),
+      started: all.started }))}</p></div></div>
 
     <div class="panel ov-next ${next.tone}">
-      <div class="ring-wrap" title="Освоено ${all.mastered} из ${all.total}">${ring(masteredPct, 76, 7, 'ok')}<b>${masteredPct}%<small>освоено</small></b></div>
-      <div class="ov-next-text"><span class="ov-eyebrow">Что дальше</span><h3>${esc(next.title)}</h3><p>${esc(next.text)}</p></div>
+      <div class="ring-wrap" title="${esc(tr('overview.next.ringTitle', { mastered: all.mastered, total: all.total }))}">${ring(masteredPct, 76, 7, 'ok')}<b>${masteredPct}%<small>${esc(tr('overview.next.ringLabel'))}</small></b></div>
+      <div class="ov-next-text"><span class="ov-eyebrow">${esc(tr('overview.next.eyebrow'))}</span><h3>${esc(next.title)}</h3><p>${esc(next.text)}</p></div>
       <div class="ov-next-actions">${next.actions.join('')}</div>
     </div>
 
     <div class="grid g4 ov-kpis">
-      ${kpi('Освоено', all.mastered, `/ ${all.total}`, `${masteredPct}% базы · в процессе ${all.learning}`)}
-      ${kpi('К повторению', due.length, '', due.length
-        ? (tomorrow ? `завтра ещё ${tomorrow}` : 'на завтра ничего')
-        : (tomorrow ? `завтра ${plural(tomorrow, 'вопрос', 'вопроса', 'вопросов')}` : 'на сегодня всё'))}
-      ${kpi('Средний балл', avg ?? '—', '',
-        avg == null ? 'пока нет письменных тренировок'
-          : recent.length === 1 ? 'за последнюю тренировку' : `за последние ${plural(recent.length, 'тренировку', 'тренировки', 'тренировок')}`,
-        delta ? `<span class="ov-delta ${delta > 0 ? 'ok' : 'err'}" title="По сравнению с предыдущими ${prev.length}">${delta > 0 ? '+' : '−'}${Math.abs(delta)}</span>` : '')}
-      ${kpi('Серия', s, word(s, 'день', 'дня', 'дней'), todayN
-        ? `сегодня ${plural(todayN, 'ответ', 'ответа', 'ответов')}${best > s ? ` · рекорд ${best}` : ''}`
-        : s ? 'ответь сегодня, чтобы не прервать' : `начни сегодня${best ? ` · рекорд ${best}` : ''}`,
-        todayN ? `<span class="ov-flame" title="Сегодня уже занимался">${icon('flame', 16)}</span>` : '')}
+      ${kpi(tr('overview.status.mastered'), all.mastered, `/ ${all.total}`, tr('overview.kpi.masteredSub', { pct: masteredPct, n: all.learning }))}
+      ${kpi(tr('overview.kpi.due'), due.length, '', due.length
+        ? (tomorrow ? tr('overview.kpi.tomorrowMore', { n: tomorrow }) : tr('overview.kpi.tomorrowNone'))
+        : (tomorrow ? tr('overview.kpi.tomorrowCount', { n: tomorrow }) : tr('overview.kpi.allDone')))}
+      ${kpi(tr('overview.kpi.avg'), avg ?? '—', '',
+        avg == null ? tr('overview.kpi.avgNone') : tr('overview.kpi.avgLast', { n: recent.length }),
+        delta ? `<span class="ov-delta ${delta > 0 ? 'ok' : 'err'}" title="${esc(tr('overview.kpi.deltaTitle', { n: prev.length }))}">${delta > 0 ? '+' : '−'}${Math.abs(delta)}</span>` : '')}
+      ${kpi(tr('overview.kpi.streak'), s, tr('overview.kpi.streakUnit', { n: s }), todayN
+        ? tr(best > s ? 'overview.kpi.streakTodayBest' : 'overview.kpi.streakToday', { n: todayN, best })
+        : s ? tr('overview.kpi.streakKeep') : tr(best ? 'overview.kpi.streakStartBest' : 'overview.kpi.streakStart', { best }),
+        todayN ? `<span class="ov-flame" title="${esc(tr('overview.kpi.flameTitle'))}">${icon('flame', 16)}</span>` : '')}
     </div>
 
     <div class="grid g2 ov-split">
       <section>
-        <h2>Слабые места</h2>
+        <h2>${esc(tr('overview.weak.title'))}</h2>
         <div class="panel ov-list">${weakCats.length ? weakCats.slice(0, 5).map(({ c, t, acc }) => {
           const ids = drillIds(c.questions);
+          const meta = [
+            t.avg != null ? th('overview.weak.avg', { score: t.avg, tone: verdictFor(acc).tone }) : '',
+            t.weak ? esc(tr('overview.weak.weak', { n: t.weak })) : '',
+            esc(tr('overview.weak.learning', { n: t.learning })),
+          ].filter(Boolean).join(' · ');
           return `<div class="ov-weak">
-            ${catMark(c)}<div class="ov-weak-name"><span>${esc(c.name)}</span>
-              <small>${t.avg != null ? `ср. балл <b class="${verdictFor(acc).tone}">${t.avg}</b> · ` : ''}${t.weak ? `слабых ${t.weak} · ` : ''}в процессе ${t.learning}</small></div>
-            <button class="btn sm" data-ids="${esc(ids.join(','))}" title="Тренировка по ${plural(ids.length, 'вопросу', 'вопросам', 'вопросам')}, начиная со слабых">${icon('target', 14)}Тренировать ${ids.length}</button>
+            ${catMark(c)}<div class="ov-weak-name"><span>${esc(c.name)}</span><small>${meta}</small></div>
+            <button class="btn sm" data-ids="${esc(ids.join(','))}" title="${esc(tr('overview.weak.drillTitle', { n: ids.length }))}">${icon('target', 14)}${esc(tr('overview.weak.drill', { n: ids.length }))}</button>
           </div>`;
-        }).join('') : `<div class="ov-empty">${icon('check', 18)}<div><b>Слабых мест нет</b>Все начатые вопросы освоены. Возьми новое направление, чтобы расширить базу.</div></div>`}
-        ${hardQs.length ? `<div class="ov-sub">Сложные вопросы</div>${hardQs.map(q => {
+        }).join('') : `<div class="ov-empty">${icon('check', 18)}<div><b>${esc(tr('overview.weak.noneTitle'))}</b>${esc(tr('overview.weak.noneText'))}</div></div>`}
+        ${hardQs.length ? `<div class="ov-sub">${esc(tr('overview.weak.hard'))}</div>${hardQs.map(q => {
           const sc = card(q.id).last;
-          return `<button class="ov-hard" data-ids="${esc(q.id)}" title="Ответить ещё раз">
+          return `<button class="ov-hard" data-ids="${esc(q.id)}" title="${esc(tr('overview.weak.again'))}">
             <span class="tag ${verdictFor(sc).tone} num">${sc}</span><span class="ov-hard-q">${esc(plainQ(q))}</span>
-            <span class="faint">${esc(bank.catById.get(q.cat)?.name || '')} · ${levelName(q.l)}</span></button>`;
+            <span class="faint">${esc(bank.catById.get(q.cat)?.name || '')} · ${esc(levelName(q.l))}</span></button>`;
         }).join('')}` : ''}
         </div>
       </section>
       <section>
-        <h2>Активность</h2>
+        <h2>${esc(tr('overview.activity.title'))}</h2>
         <div class="panel ov-activity">
           <div class="ov-activity-head">
-            <div><b class="num">${heat.total}</b><span>${word(heat.total, 'ответ', 'ответа', 'ответов')} за 20 недель</span></div>
-            <div><b class="num">${heat.active}</b><span>${word(heat.active, 'активный день', 'активных дня', 'активных дней')}</span></div>
-            <div><b class="num">${best}</b><span>${word(best, 'день', 'дня', 'дней')} — лучшая серия</span></div>
+            <div><b class="num">${heat.total}</b><span>${esc(tr('overview.activity.answers', { n: heat.total }))}</span></div>
+            <div><b class="num">${heat.active}</b><span>${esc(tr('overview.activity.activeDays', { n: heat.active }))}</span></div>
+            <div><b class="num">${best}</b><span>${esc(tr('overview.activity.bestStreak', { n: best }))}</span></div>
           </div>
           ${heat.html}
-          <div class="ov-legend">Меньше<i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i>Больше</div>
+          <div class="ov-legend">${esc(tr('overview.activity.less'))}<i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i>${esc(tr('overview.activity.more'))}</div>
         </div>
       </section>
     </div>
 
-    <h2>Уровни</h2>
+    <h2>${esc(tr('overview.levels'))}</h2>
     <div class="grid g4">${LEVELS.map(l => {
       const t = tally(qs.filter(q => q.l === l.id));
-      return `<button class="panel ov-level" style="--c:var(--lvl${l.id})" data-level="${l.id}" title="Тренировка уровня ${l.name}">
-        <span class="row ov-level-top"><b>${l.name}</b><span class="spacer"></span><span class="num muted">${pct(t.mastered, t.total)}%</span></span>
-        <span class="faint">${l.exp}</span>
+      return `<button class="panel ov-level" style="--c:var(--lvl${l.id})" data-level="${l.id}" title="${esc(tr('overview.level.title', { level: l.name }))}">
+        <span class="row ov-level-top"><b>${esc(l.name)}</b><span class="spacer"></span><span class="num muted">${pct(t.mastered, t.total)}%</span></span>
+        <span class="faint">${esc(l.exp)}</span>
         ${stack(t)}
-        <span class="ov-level-foot faint num"><span>${t.mastered} / ${t.total} освоено</span>${t.avg != null ? `<span>ср. балл ${t.avg}</span>` : t.started ? '' : '<span>не начат</span>'}</span>
+        <span class="ov-level-foot faint num"><span>${esc(tr('overview.level.mastered', { mastered: t.mastered, total: t.total }))}</span>${t.avg != null ? `<span>${esc(tr('overview.level.avg', { n: t.avg }))}</span>` : t.started ? '' : `<span>${esc(tr('overview.level.notStarted'))}</span>`}</span>
       </button>`;
     }).join('')}</div>
 
-    <h2 class="row">Направления<span class="spacer"></span><span class="ov-key"><i class="ok"></i>освоено<i class="warn"></i>в процессе<i class="err"></i>слабые</span></h2>
+    <h2 class="row">${esc(tr('overview.categories'))}<span class="spacer"></span><span class="ov-key"><i class="ok"></i>${esc(tr('overview.key.mastered'))}<i class="warn"></i>${esc(tr('overview.key.learning'))}<i class="err"></i>${esc(tr('overview.key.weak'))}</span></h2>
     <div class="ov-cats">${bank.categories.map(c => {
       const t = tally(c.questions);
-      return `<button class="panel ov-cat" data-cat="${c.id}" title="Тренировка: ${esc(c.name)}">
-        ${catMark(c)}<span class="ov-cat-name">${esc(c.name)}<small class="num">${t.started ? `${t.mastered} / ${t.total} освоено${t.avg != null ? ` · ср. ${t.avg}` : ''}` : `${plural(t.total, 'вопрос', 'вопроса', 'вопросов')} · не начато`}</small>
+      return `<button class="panel ov-cat" data-cat="${c.id}" title="${esc(tr('overview.cat.title', { name: c.name }))}">
+        ${catMark(c)}<span class="ov-cat-name">${esc(c.name)}<small class="num">${esc(t.started
+          ? tr(t.avg != null ? 'overview.cat.progressAvg' : 'overview.cat.progress', { mastered: t.mastered, total: t.total, avg: t.avg })
+          : tr('overview.cat.notStarted', { n: t.total }))}</small>
         ${stack(t, 'thin')}</span></button>`;
     }).join('')}</div>
   </div>`;

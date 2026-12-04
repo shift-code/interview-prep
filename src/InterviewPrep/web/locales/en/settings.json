@@ -1,0 +1,165 @@
+{
+  "title": "Settings",
+  "subtitle": "Appearance, language, answer checking and your data.",
+  "theme": {
+    "title": "Theme",
+    "desc": "How the interface looks. \"System\" follows the theme of your operating system.",
+    "label": "Theme",
+    "system": "System",
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "lang": {
+    "title": "Language",
+    "desc": "The interface language and the question language are chosen separately.",
+    "uiLabel": "Interface language",
+    "uiAuto": "System",
+    "contentLabel": "Question language",
+    "contentAuto": "Same as interface",
+    "hint": "Feedback from Claude is written in the interface language. For questions, \"{auto}\" picks the question bank that fits the interface language. The app reloads after you choose; your progress does not depend on the language."
+  },
+  "engine": {
+    "title": "Answer checking",
+    "desc": "How written answers are analyzed in practice.",
+    "label": "Checking method",
+    "autoTitle": "Claude, when connected",
+    "autoDesc": "In-depth feedback: what is right, what is missing, mistakes. Requires an Anthropic API key; requests are billed at API rates. If the network fails, the offline analysis takes over automatically.",
+    "offlineTitle": "Offline analysis only",
+    "offlineDesc": "Instant and free, no internet needed. Compares your answer with the key concepts of the model answer."
+  },
+  "ai": {
+    "browserTitle": "Not available in the browser",
+    "browserText": "Checking with Claude works only in the desktop app: the key is stored and used by the native part of the app. Here, answers are checked by the offline analysis.",
+    "checking": "Checking the connection…",
+    "connectedEnv": "Key connected · model <b>{model}</b> · from the ANTHROPIC_API_KEY environment variable",
+    "connectedSaved": "Key connected · model <b>{model}</b> · saved in the app",
+    "notSet": "No key set",
+    "noKeyNote": "Until a key is set, answers are checked by the offline analysis.",
+    "offlineNote": "A key is saved but not used: offline analysis is selected.",
+    "test": "Test connection",
+    "testing": "Testing…",
+    "testOk": "Claude is reachable · {time}",
+    "testFail": "Cannot reach Claude: {error}"
+  },
+  "key": {
+    "label": "Anthropic API key",
+    "labelReplace": "Replace key",
+    "placeholder": "sk-ant-…",
+    "show": "Show key",
+    "hide": "Hide key",
+    "save": "Save",
+    "remove": "Remove key",
+    "removeAsk": "Remove the key?",
+    "removeConfirm": "Remove",
+    "cancel": "Cancel",
+    "helpDpapi": "The key is verified before it is saved and stored only on this computer, encrypted with Windows DPAPI. It is never sent back to the interface. Get a key at console.anthropic.com → API Keys.",
+    "helpFile": "The key is verified before it is saved and stored only on this computer, in a file that only your user account can read. The file is not encrypted with the OS keychain. It is never sent back to the interface. Get a key at console.anthropic.com → API Keys.",
+    "helpGeneric": "The key is verified before it is saved and stored only on this computer. It is never sent back to the interface. Get a key at console.anthropic.com → API Keys.",
+    "empty": "Paste the key into the field above.",
+    "spaces": "The key must not contain spaces or line breaks.",
+    "prefix": "This does not look like an Anthropic key: it starts with \"sk-ant-\".",
+    "checking": "Verifying the key…",
+    "saved": "The key was verified and saved.",
+    "savedEngineOn": "The key was verified and saved. Checking with Claude is now on.",
+    "saveFailed": "The key was not saved: {error}",
+    "removing": "Removing…",
+    "removedEnv": "The saved key was removed. The key from the environment variable is used.",
+    "removed": "The key was removed. Answers are checked by the offline analysis.",
+    "removeFailed": "Could not remove the key: {error}"
+  },
+  "data": {
+    "title": "Data",
+    "desc": "Your progress is stored locally. Export lets you make a backup or move it to another computer.",
+    "tried": {
+      "one": "{n} studied question",
+      "other": "{n} studied questions"
+    },
+    "answers": {
+      "one": "{n} answer",
+      "other": "{n} answers"
+    },
+    "sumFull": "Right now: {tried}, {answers}, {mastered} mastered, {favs} in favorites.",
+    "sumFavs": "Right now: {favs} in favorites, no answers yet.",
+    "sumNone": "No progress yet.",
+    "export": "Export to file",
+    "import": "Import from file",
+    "reset": "Reset progress…",
+    "cards": {
+      "one": "{n} card",
+      "other": "{n} cards"
+    },
+    "sessions": {
+      "one": "{n} session",
+      "other": "{n} sessions"
+    },
+    "exported": "The export file was saved to your downloads folder",
+    "imported": {
+      "one": "Progress imported: {n} card",
+      "other": "Progress imported: {n} cards"
+    },
+    "importFailed": "Import failed: {error}",
+    "resetDone": "Progress was reset"
+  },
+  "import": {
+    "title": "Import \"{name}\"?",
+    "body": "The file contains {cards}, {favs} in favorites and {sessions}. Your current progress will be <b>replaced</b>.",
+    "bodyPartial": "The file contains {cards} ({known} of them in the current bank), {favs} in favorites and {sessions}. Your current progress will be <b>replaced</b>.",
+    "confirm": "Replace progress",
+    "cancel": "Cancel",
+    "errCorrupt": "The file is damaged or is not JSON.",
+    "errNoData": "The file contains no Interview Prep data.",
+    "errNoVersion": "This is not an Interview Prep export file: the version field is missing.",
+    "errVersion": "File version {version} is not supported (expected 2).",
+    "errFieldObject": "The \"{field}\" field is damaged: an object is expected.",
+    "errFieldArray": "The \"{field}\" field is damaged: an array is expected.",
+    "errTooLarge": "The file is too large for an Interview Prep export."
+  },
+  "reset": {
+    "title": "Delete all progress?",
+    "body": "This will delete your answers for {questions}, the history of {sessions}, your streak and {favs} in favorites. Your settings are kept. This cannot be undone, so you may want to export first.",
+    "bodyEmpty": "This will delete your history and favorites. Your settings are kept. This cannot be undone, so you may want to export first.",
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "sessions": {
+      "one": "{n} session",
+      "other": "{n} sessions"
+    },
+    "confirm": "Delete progress",
+    "exportFirst": "Export first",
+    "cancel": "Cancel"
+  },
+  "about": {
+    "title": "About",
+    "desc": "A trainer for interview questions.",
+    "version": "Version",
+    "versionValue": "Interview Prep {version}",
+    "versionDev": "Interview Prep {version} · browser development mode",
+    "base": "Question bank",
+    "baseValue": "{questions} in {categories}",
+    "questions": {
+      "one": "{n} question",
+      "other": "{n} questions"
+    },
+    "categories": {
+      "one": "{n} topic",
+      "other": "{n} topics"
+    },
+    "data": "Data",
+    "dataDir": "Stored locally: <code>{dir}</code>",
+    "dataWebview2": "Stored locally, in the WebView2 profile: <code>%LOCALAPPDATA%\\InterviewPrep</code>",
+    "dataPhotino": "Stored locally, in the app data folder: <code>~/.local/share/InterviewPrep</code> on Linux, <code>~/Library/Application Support/InterviewPrep</code> on macOS",
+    "dataBrowser": "In this browser's localStorage",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "shortcuts": {
+    "search": "search questions",
+    "searchList": "search, while the question list is open",
+    "check": "check a written answer",
+    "next": "next question",
+    "show": "show the answer on a card",
+    "grade": "grade a card",
+    "undo": "undo the card grade"
+  }
+}
